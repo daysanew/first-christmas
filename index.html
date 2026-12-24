@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The first Christmas</title>
+<meta name="claude:search" content="An animated children's picture book of the Nativity story, from the angel's visit to Mary through to the wise men, King Herod, the escape to Egypt and the return to Nazareth. Children tap, knock and drag things in each illustrated scene, move back and forward through fourteen pages, and can have it read aloud. Each page names its Bible passage and links to it in the NLT. Bright cut-paper style art. Also: Christmas story, interactive storybook, Sunday school.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#0f3a4a;--ink:#fff6e0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:18px/1.5 Andika,"Trebuchet MS",sans-serif;overflow:hidden}
+body.rdy{transition:background .3s}
+h1,h2,button{font-family:Grandstander,"Trebuchet MS",sans-serif}
+button{font-size:18px;font-weight:700;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+#book{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+#book::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden auto;background:var(--bg);color:var(--ink);position:relative}
+.art{flex:1 1 0;min-height:230px;position:relative;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.txt{flex:none;width:100%;max-width:1180px;margin:0 auto;padding:12px max(4vw,18px) 6px;display:grid;gap:8px 44px}
+h2{font-size:clamp(27px,3.6vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+p{margin:0}
+.story{font-size:clamp(17px,1.75vw,21px);max-width:62ch}
+.story span{border-radius:5px}
+.story span.now{background:var(--ink);color:var(--bg);box-shadow:0 0 0 3px var(--ink)}
+.say{font-weight:700;font-size:18px;min-height:1.5em;display:flex;gap:10px;align-items:flex-start}
+.say svg{flex:none;width:26px;height:26px;margin-top:1px}
+.links{display:flex;flex-wrap:wrap;gap:0 20px}
+.links a,.links button{min-height:44px;display:inline-flex;align-items:center;background:none;color:inherit;font:400 16px Andika,"Trebuchet MS",sans-serif;text-decoration:underline;text-underline-offset:4px;padding:0}
+.know{font-size:16px;line-height:1.45;max-width:58ch;padding-bottom:4px}
+@media(min-width:860px){.txt{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);padding-top:18px}.side{padding-top:6px}}
+
+#cover .art{flex:1}
+#cover .cap{position:absolute;inset:clamp(62px,9vh,96px) 18px auto;text-align:center;pointer-events:none}
+h1{font-weight:800;font-size:clamp(42px,8.4vw,92px);line-height:.98;margin:0 0 10px;text-wrap:balance}
+#cover .cap p{font-size:clamp(17px,2vw,22px)}
+
+#top{position:fixed;top:10px;right:12px;display:flex;gap:8px;z-index:2}
+#top button{min-height:44px;padding:4px 16px 0;border-radius:22px;background:#fff6e0;color:#2b1a35;font-size:16px}
+#top button[aria-pressed=true]{background:#2b1a35;color:#fff6e0}
+[hidden]{display:none!important}
+
+nav{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:6px max(4vw,16px) 14px;width:100%;max-width:1180px;margin:0 auto}
+nav>button{min-height:54px;padding:5px 26px 0;border-radius:27px;background:var(--ink);color:var(--bg);font-size:20px;transition:transform .15s}
+nav>button:active{transform:scale(.94)}
+nav>button:disabled{visibility:hidden}
+#dots{display:flex;justify-content:center}
+#dots button{flex:0 1 46px;height:44px;padding:0;background:none;color:var(--ink);display:grid;place-items:center}
+#dots svg{width:22px;height:22px;fill:transparent;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:transform .3s;overflow:visible}
+#dots .done svg{fill:currentColor}
+#dots [aria-current] svg{transform:scale(1.55)}
+@media(max-width:620px){#dots svg{width:17px;height:17px}nav{grid-template-columns:1fr 1fr}#dots{grid-column:1/-1;grid-row:1}nav>button{padding-inline:10px}nav>button:disabled{display:none}#back:disabled~#next{grid-column:1/-1}#cover .cap{top:13vh}h1{font-size:clamp(50px,17vw,84px)}.links a,.links button{font-size:15px}}
+@media(max-height:620px) and (min-width:700px){.story{font-size:17px}h2{font-size:27px}nav{padding-bottom:8px}.txt{padding-top:8px}}
+
+/* scene parts */
+/* only tappable things catch the pointer; glows, scenery and hidden figures let it through */
+.art svg *{pointer-events:none}
+.art svg [data-tap],.art svg [data-tap] *{pointer-events:auto}
+[data-tap]{cursor:pointer;outline:none}
+[data-tap]:focus-visible{outline:4px dashed #fff;outline-offset:4px}
+svg text{font-family:Grandstander,"Trebuchet MS",sans-serif;font-weight:700}
+.fb{transform-box:fill-box;transform-origin:50% 100%}
+.c{transform-box:fill-box;transform-origin:50% 50%}
+.bob{transform-origin:0 0;animation:bob 3.4s ease-in-out infinite}
+.arm{animation:arm 1.6s ease-in-out infinite}
+.go .ft{animation:step .35s ease-in-out infinite alternate}
+.go .ft.b{animation-direction:alternate-reverse}
+.sleep{transform-box:fill-box;transform-origin:50% 100%;animation:sleep 3.6s ease-in-out infinite}
+.blink{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.6s infinite}
+.tw{animation:tw 2.8s ease-in-out infinite}
+.float{animation:float 4s ease-in-out infinite}
+.pulse{transform-box:fill-box;transform-origin:50% 50%;animation:pulse 1.5s ease-in-out infinite}
+.spin{transform-box:fill-box;transform-origin:50% 50%;animation:spin 60s linear infinite}
+.wl{transform-origin:-14px -80px;animation:wing 2.2s ease-in-out infinite}
+.wr{transform-origin:14px -80px;animation:wing 2.2s ease-in-out infinite}
+.tail{transform-box:fill-box;transform-origin:100% 0;animation:tail 2s ease-in-out infinite}
+.leg{transform-box:fill-box;transform-origin:50% 0}
+.walk .leg,.go .leg{animation:leg .7s ease-in-out infinite alternate}
+.walk .leg.b,.go .leg.b{animation-direction:alternate-reverse}
+.trot{animation:trot .7s ease-in-out infinite}
+.hop{animation:hop .5s ease-out}
+.flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick .9s ease-in-out infinite alternate}
+.show{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:50% 80%;transition:opacity .5s,transform .7s cubic-bezier(.3,1.5,.5,1)}
+.show.on,.on>.show{opacity:1;transform:none}
+.fade{opacity:0;transition:opacity 1s}
+.fade.on,.on>.fade{opacity:1}
+.off{opacity:0;transition:opacity .5s;pointer-events:none}
+.halo{fill:none;stroke:#fff;stroke-width:4}
+.edge{fill:none;stroke:#3b1f45;stroke-opacity:.4;stroke-width:9}
+.ring .pulse{fill:none;stroke:#fff;stroke-width:6}
+.hand{display:none;fill:#fff;stroke:#3b1f45;stroke-width:1.6;stroke-linejoin:round;animation:poke 1.1s ease-in-out infinite}
+.next .ring .hand{display:block}
+.sm .edge,.sm .pulse{display:none}
+.sm .halo{stroke-width:3;stroke-dasharray:7 7;opacity:.75}
+.finished .say svg{display:none}
+.used .ring,.finished .ring{display:none}
+.slide{transition:transform 1.5s ease-in-out}
+.leaf{transform-box:fill-box;transform-origin:0 50%;transition:transform .5s}
+.on>.leaf{transform:scaleX(.16)}
+.lid{transform-box:fill-box;transform-origin:0 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.on>.lid{transform:rotate(-62deg)}
+.rise{opacity:0;transform:translateY(46px);transition:transform .8s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.on .rise{opacity:1;transform:none}
+.w{fill:#2a2450;transition:fill .5s}
+.on .w{fill:#ffd866}
+#sky-star{cursor:grab;touch-action:none}
+.fall{animation:fall 4s linear infinite}
+.pg:not(.live) *{animation-play-state:paused}
+@keyframes bob{50%{transform:scale(.992,1.018)}}
+@keyframes poke{50%{transform:translate(3px,4px)}}
+@keyframes arm{50%{transform:rotate(11deg)}}
+@keyframes step{from{transform:translate(-5px,0)}to{transform:translate(5px,-5px)}}
+@keyframes sleep{50%{transform:scale(1,1.045)}}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@keyframes tw{50%{opacity:.25}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes pulse{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wing{50%{transform:scaleX(.84) rotate(3deg)}}
+@keyframes tail{50%{transform:rotate(14deg)}}
+@keyframes leg{from{transform:rotate(15deg)}to{transform:rotate(-15deg)}}
+@keyframes trot{50%{transform:translateY(-4px)}}
+@keyframes hop{40%{transform:translateY(-20px)}}
+@keyframes flick{to{transform:scale(.88,1.12)}}
+@keyframes fall{from{transform:translateY(-500px)}to{transform:translateY(700px)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="top">
+  <button id="read" aria-pressed="false" hidden>Read to me</button>
+  <button id="sound" aria-pressed="true">Sound on</button>
+</div>
+<main id="book" aria-label="The first Christmas storybook"></main>
+<nav aria-label="Story pages">
+  <button id="back">Back</button>
+  <div id="dots"></div>
+  <button id="next">Next</button>
+</nav>
+
+<script>
+{
+/* ---------- drawing helpers. Every scene is drawn on a 1000 x 600 stage;
+   anything that matters stays between x = 180 and x = 820 so phones see it. ---------- */
+const SK='#b87a50', SK2='#a5683f', HR='#3a241c';
+const starP=(x,y,R,r,n)=>'M'+Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n-Math.PI/2,q=i%2?r:R;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z';
+const sky=(id,a,b,c=b)=>`<defs><linearGradient id="s-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="-350" x2="0" y2="520"><stop stop-color="${a}"/><stop offset=".65" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect x="-1000" y="-1600" width="3000" height="2300" fill="url(#s-${id})"/>`;
+const floor=(y,c)=>`<rect x="-1000" y="${y}" width="3000" height="400" fill="${c}"/>`;
+const stars=(seed,n,maxY)=>{let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;let o='';for(let i=0;i<n;i++){const x=-700+r()*2400,y=maxY-r()*(maxY+650);o+=`<circle cx="${x|0}" cy="${y|0}" r="${(1.2+r()*2.4).toFixed(1)}" fill="#fff6d8"${i%6?'':` class="tw" style="animation-delay:${(-r()*3).toFixed(1)}s"`}/>`}return o};
+const glow=(id,c,o=.85)=>`<defs><radialGradient id="g-${id}"><stop stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>`;
+const orb=(id,x,y,r,k='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#g-${id})" class="${k}"/>`;
+const at=(x,y,s,inner,extra='')=>`<g transform="translate(${x} ${y}) scale(${s})" ${extra}>${inner}</g>`;
+const ringAt=(x,y,k,sm)=>`<g class="ring ${sm?'sm':''}" transform="translate(${x} ${y})"><circle class="edge" r="${k*.95}"/><circle class="halo" r="${k*.95}"/><circle class="pulse" r="${k}"/><g transform="translate(${k*.55} ${k*.5}) scale(1.9)"><path class="hand" d="M4 11V1.5a2 2 0 0 1 4 0V9l6 1.4A2.6 2.6 0 0 1 16 13.4L15 19a4 4 0 0 1-4 3.4H7.6a4.6 4.6 0 0 1-3.6-1.8L-.6 14.8a1.9 1.9 0 0 1 2.8-2.4Z"/></g></g>`;
+const tap=(name,label,inner,ring,sm)=>`<g data-tap="${name}" role="button" tabindex="0" aria-label="${label}">${inner}${ring?ringAt(...ring,sm):''}</g>`;
+const bigStar=(x,y,k=1)=>at(x,y,k,`<g class="spin"><path d="${starP(0,0,112,7,4)}" fill="#ffe79a" opacity=".55" transform="rotate(45)"/></g><path d="${starP(0,0,74,15,4)}" fill="#ffe27a"/><path d="${starP(0,0,34,14,8)}" fill="#fffbe8"/>`);
+
+/* the head is shared by standing, kneeling, riding and sleeping figures; its face is centred on (0,-111) */
+const headBack=({cloth,hair=HR})=>cloth?`<path d="M-27 -112Q-29 -141 0 -141Q29 -141 27 -112Q34 -84 27 -66H-27Q-34 -84 -27 -112Z" fill="${cloth}"/><path d="M12 -139Q29 -134 27 -112Q34 -84 27 -66H14Q24 -100 12 -139Z" fill="#000" opacity=".1"/>`:`<path d="M-24 -112Q-26 -139 0 -139Q26 -139 24 -112Q27 -94 20 -88H-20Q-27 -94 -24 -112Z" fill="${hair}"/>`;
+const headFront=({cloth,band,hair=HR,beard,skin=SK,crown,sleep,cross})=>`<rect x="-7" y="-98" width="14" height="12" rx="5" fill="${skin}"/><rect x="-7" y="-98" width="14" height="12" rx="5" fill="#000" opacity=".12"/>
+  <circle cy="-111" r="19.5" fill="${skin}"/>
+  <path d="M-19 -113Q-14 -132 0 -131Q14 -132 19 -113Q8 -124 0 -123Q-8 -124 -19 -113Z" fill="${hair}"/>
+  ${beard?`<path d="M-19.5 -112Q-21 -84 0 -80Q21 -84 19.5 -112Q12 -101 0 -102Q-12 -101 -19.5 -112Z" fill="${beard===true?hair:beard}"/>`:`<circle cx="-11" cy="-104" r="4" fill="#e0705a" opacity=".55"/><circle cx="11" cy="-104" r="4" fill="#e0705a" opacity=".55"/>`}
+  ${sleep?'<path d="M-11 -111q4 4 8 0M3 -111q4 4 8 0" fill="none" stroke="#2a1712" stroke-width="2.4" stroke-linecap="round"/>':'<g class="blink"><circle cx="-7" cy="-112" r="2.7" fill="#2a1712"/><circle cx="7" cy="-112" r="2.7" fill="#2a1712"/></g>'}
+  <path d="M-1.5 -107q2.5 2.4 3.6 -.4" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.8" stroke-linecap="round"/>
+  ${cross?'<path d="M-14 -122L-3 -117M14 -122L3 -117" stroke="#2a1712" stroke-width="3.6" stroke-linecap="round"/>':''}<path d="${cross?'M-6 -93q6 -6 12 0':`M-5 -${beard?97:101}q5 5 10 0`}" fill="none" stroke="${beard?'#f7d9c4':'#7a2f22'}" stroke-width="2.4" stroke-linecap="round"/>
+  ${cloth?`<path d="M-25 -124Q-31 -92 -25 -68Q-17 -78 -18 -104Q-21 -114 -17 -124ZM25 -124Q31 -92 25 -68Q17 -78 18 -104Q21 -114 17 -124Z" fill="${cloth}"/>`:''}
+  ${band?`<path d="M-25 -125Q0 -139 25 -125" fill="none" stroke="${band}" stroke-width="6" stroke-linecap="round"/>`:''}
+  ${crown?`<path d="M-20 -126L-24 -150L-11 -140L0 -156L11 -140L24 -150L20 -126Q0 -133 -20 -126Z" fill="${crown}"/><path d="M8 -142L11 -140L24 -150L20 -126L8 -130Z" fill="#000" opacity=".12"/><circle cy="-138" r="4" fill="#e2405c"/>`:''}`;
+const sleeve=(p,c,w=14)=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="#000" stroke-opacity=".17" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const foot=(x,y,c,k='')=>`<g class="ft ${k}"><ellipse cx="${x}" cy="${y}" rx="10" ry="5.5" fill="${c}"/><path d="M${x-9} ${y+2}Q${x} ${y+7} ${x+9} ${y+2}" fill="none" stroke="#5b3420" stroke-width="3" stroke-linecap="round"/></g>`;
+
+function person(x,y,s,o={}){
+  const {robe='#3c7fc0',skin=SK,pose='down',kneel,wings,flip,staff,trim,sash,d=0,hs=1,lean=0}=o;
+  const hand=(a,b)=>`<circle cx="${a}" cy="${b}" r="6.5" fill="${skin}"/>`;
+  const low=k=>`${sleeve(`M${k*21} -80Q${k*33} -62 ${k*29} -44`,robe)}${hand(k*28.5,-36)}`;
+  const high=k=>`<g class="arm" style="transform-origin:${k*20}px -80px;animation-delay:${k*.4-d-1}s">${sleeve(`M${k*20} -80Q${k*40} -82 ${k*45} -106`,robe)}${hand(k*46,-114)}</g>`;
+  const arms={
+    down:()=>low(-1)+low(1), up:()=>high(-1)+high(1), wave:()=>low(-1)+high(1),
+    pray:()=>sleeve('M-21 -80Q-37 -58 -22 -53L-8 -60',robe)+sleeve('M21 -80Q37 -58 22 -53L8 -60',robe)+`<ellipse cx="-3" cy="-68" rx="4.6" ry="10" fill="${skin}" transform="rotate(6 -3 -68)"/><ellipse cx="3" cy="-68" rx="4.6" ry="10" fill="${skin}" transform="rotate(-6 3 -68)"/><path d="M0 -76V-60" stroke="#000" stroke-opacity=".22" stroke-width="1.6"/>`,
+    hold:()=>low(-1)+(staff?`<path d="M46 2V-134Q46 -154 60 -152Q71 -149 66 -136" fill="none" stroke="#6f4326" stroke-width="6" stroke-linecap="round"/>`:'')+sleeve('M21 -80Q33 -58 41 -66',robe)+hand(46,-70),
+    give:()=>sleeve('M-19 -78Q-14 -52 18 -54',robe)+hand(27,-56)+sleeve('M21 -80Q36 -62 40 -58',robe)+hand(46,-52)
+  }[pose]();
+  const wing=`<path d="M-8 -88C-46 -150 -94 -142 -104 -112C-92 -110 -90 -106 -97 -92C-85 -92 -80 -86 -85 -72C-66 -70 -40 -58 -8 -58Z" fill="#fff"/><path d="M-14 -72C-44 -80 -68 -92 -92 -106M-14 -64C-40 -68 -62 -76 -82 -86" fill="none" stroke="#e3cfe0" stroke-width="4" stroke-linecap="round"/>`;
+  const body=kneel?'M-44 -2Q-46 -36 -20 -62Q0 -71 20 -62Q46 -36 46 -2Q0 7 -44 -2Z':'M-31 -6Q-35 -64 -20 -89Q0 -99 20 -89Q35 -64 31 -6Q0 3 -31 -6Z';
+  const shade=kneel?'M12 -67Q46 -44 46 -2Q34 2 20 2Q34 -30 12 -67Z':'M10 -95Q36 -76 31 -6Q22 -3 12 -2Q24 -50 10 -95Z';
+  const folds=kneel?'M-16 0Q-22 -18 -12 -34M16 0Q22 -16 14 -32':'M-10 -4Q-13 -24 -9 -42M9 -4Q12 -20 10 -36';
+  const hy=kneel?29:0, H=a=>`<g transform="translate(0 ${hy})${hs!==1?` translate(0 -88) scale(${hs}) translate(0 88)`:''}">${a}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})${lean?` rotate(${lean})`:''}"><g class="bob" style="animation-delay:${-d}s">
+  ${wings?`<g class="wl">${wing}</g><g transform="scale(-1 1)"><g class="wl">${wing}</g></g>`:''}
+  ${kneel?'':foot(-13,-2,skin)+foot(13,-2,skin,'b')}${H(headBack(o))}
+  <path d="${body}" fill="${robe}"/><path d="${folds}" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="3" stroke-linecap="round"/><path d="${shade}" fill="#000" opacity=".13"/>
+  ${trim?`<path d="${kneel?'M-43 -6Q0 3 45 -6':'M-30 -10Q0 -1 30 -10'}" fill="none" stroke="${trim}" stroke-width="5"/>`:''}
+  ${sash&&!kneel?`<path d="M-28 -55Q0 -48 28 -55" fill="none" stroke="${sash}" stroke-width="7"/>`:''}
+  ${H(headFront(o))}<g transform="translate(0 ${hy})">${arms}</g></g></g>`}
+
+/* someone sitting on an animal: (0,0) is the seat, lap towards us, feet hanging down the animal's side */
+function rider(x,y,s,o={}){
+  const {robe,skin=SK,trim,mum,babe,d=0}=o;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="bob" style="animation-delay:${-d}s">
+  <g transform="translate(0 35)">${headBack(o)}</g>${foot(-11,55,skin)}${foot(13,55,skin)}
+  <path d="M-22 8Q-29 -32 -19 -54Q0 -63 19 -54Q29 -32 22 8Z" fill="${robe}"/><path d="M8 -60Q30 -40 22 8H10Q20 -30 8 -60Z" fill="#000" opacity=".13"/>
+  <path d="M-24 -4Q-14 -14 0 -9Q14 -14 24 -4Q33 6 28 50Q1 58 -26 50Q-33 6 -24 -4Z" fill="${robe}"/>
+  <path d="M-24 -4Q-14 -14 0 -9Q14 -14 24 -4Q30 4 27 14Q14 4 1 13Q-14 4 -28 14Q-30 4 -24 -4Z" fill="#fff" opacity=".17"/><path d="M1 13V52" stroke="#000" stroke-opacity=".17" stroke-width="3.5"/><path d="M27 10Q31 28 28 50L15 54Q22 30 18 8Z" fill="#000" opacity=".12"/>
+  ${trim?`<path d="M-27 46Q1 54 28 46" fill="none" stroke="${trim}" stroke-width="5"/>`:''}
+  ${mum?`<ellipse cy="-17" rx="18" ry="16" fill="${robe}"/><ellipse cx="-3" cy="-21" rx="13" ry="10" fill="#fff" opacity=".17"/>`:''}
+  <g transform="translate(0 35)">${headFront(o)}</g>
+  ${babe?`<path d="M-24 -36Q-10 -48 8 -36L30 -22Q36 -10 22 -7H-6Q-26 -10 -24 -36Z" fill="#fffaf0"/><path d="M8 -36Q12 -22 4 -8M22 -28Q24 -18 18 -8" fill="none" stroke="#cfe0ea" stroke-width="3.5"/><circle cx="-14" cy="-33" r="13.5" fill="#fffaf0"/><circle cx="-14" cy="-32" r="10" fill="${SK}"/><path d="M-22 -36Q-14 -45 -6 -36Q-14 -39 -22 -36Z" fill="${HR}"/><path d="M-20 -31q2.2 2 4.4 0M-13 -31q2.2 2 4.4 0M-16.5 -26.5q2.2 2 4.4 0" fill="none" stroke="#2a1712" stroke-width="1.6" stroke-linecap="round"/>`:''}
+  ${sleeve('M-20 -45Q-35 -22 -14 -14',robe,13)}<circle cx="-6" cy="-14" r="6.2" fill="${skin}"/>
+  ${sleeve('M20 -45Q30 -24 38 -30',robe,13)}<circle cx="45" cy="-33" r="6.2" fill="${skin}"/></g></g>`}
+const mary=(x,y,s,o={})=>person(x,y,s,{robe:'#2f77c9',cloth:'#8fc7ee',...o});
+const JO={robe:'#a5552f',cloth:'#efd9ae',band:'#7a3420',beard:true,sash:'#e6b86a'};
+const joseph=(x,y,s,o={})=>person(x,y,s,{...JO,...o});
+const angel=(x,y,s,o={})=>person(x,y,s,{robe:'#fff3cf',hair:'#8a4b2a',wings:true,sash:'#f2c14e',skin:'#c98f63',...o});
+const SH=[{robe:'#4f8a6b',cloth:'#e9d3a4',band:'#8b4a2c',beard:true,sash:'#8b4a2c'},{robe:'#c4694a',cloth:'#f3e4c0',band:'#386a78'},{robe:'#7d6bb0',cloth:'#e6b86a',band:'#5a2f4a',beard:'#8f7d72',sash:'#e6b86a'}];
+const WM=[{robe:'#7b3fa0',trim:'#ffcf4a',crown:'#ffcf4a',beard:'#efe6da',skin:'#a5683f'},{robe:'#d4483b',trim:'#ffcf4a',crown:'#ffcf4a',beard:true,skin:'#7a4a30'},{robe:'#1f8f86',trim:'#ffcf4a',crown:'#ffcf4a',skin:'#c08a5c'}];
+
+const legs=(xs,y,h,w,c,hoof='#3f3038')=>xs.map((x,i)=>`<g class="leg ${i%2?'b':''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2.4}" fill="${c[i%2]}"/><path d="M${x-1} ${y+h-9}H${x+w+1}L${x+w+3} ${y+h}H${x-1}Z" fill="${hoof}"/></g>`).join('');
+const donkey=(x,y,s,ride='',f=1)=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})">
+  <path class="tail" d="M-58 -88Q-80 -80 -76 -48" fill="none" stroke="#7b6f7c" stroke-width="6" stroke-linecap="round"/>
+  ${legs([-48,-30,20,38],-60,60,13,['#7b6f7c','#938795'])}
+  <path d="M30 -96L58 -146Q72 -152 84 -132L58 -58Z" fill="#a398a6"/>
+  <ellipse cx="60" cy="-164" rx="7" ry="23" transform="rotate(-14 60 -164)" fill="#7b6f7c"/><ellipse cx="78" cy="-164" rx="7" ry="23" transform="rotate(12 78 -164)" fill="#a398a6"/><ellipse cx="78" cy="-162" rx="3" ry="15" transform="rotate(12 78 -162)" fill="#e9b7b0"/>
+  <path d="M54 -150Q34 -126 28 -100" fill="none" stroke="#5b4f5e" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="90" cy="-134" rx="31" ry="18" transform="rotate(26 90 -134)" fill="#a398a6"/><ellipse cx="110" cy="-123" rx="14" ry="13" fill="#eee4dc"/><circle cx="116" cy="-126" r="2.2" fill="#4b3f4e"/>
+  <circle class="blink" cx="86" cy="-141" r="3.4" fill="#2a1f2c"/>
+  <path d="M-62 -76Q-64 -101 -38 -102H36Q62 -100 60 -72Q56 -44 30 -44H-34Q-58 -44 -62 -76Z" fill="#a398a6"/><path d="M-60 -66Q-20 -48 58 -62Q52 -44 30 -44H-34Q-56 -44 -60 -66Z" fill="#000" opacity=".12"/>
+  ${ride?`<path d="M-44 -104Q-6 -110 32 -103L35 -58Q-4 -50 -47 -58Z" fill="#c9414b"/><path d="M-46 -66Q-4 -58 35 -66" fill="none" stroke="#ffd866" stroke-width="5"/><path d="M99 -117L104 -139M80 -124L99 -117" stroke="#8b3a2c" stroke-width="4" stroke-linecap="round"/>${ride}<path d="M34 -132Q62 -92 98 -118" fill="none" stroke="#8b3a2c" stroke-width="4" stroke-linecap="round"/>`:''}</g>`;
+const maryRides=rider(-7,-103,.92,{robe:'#2f77c9',cloth:'#8fc7ee',mum:1});
+const camel=(x,y,s,o)=>`<g transform="translate(${x} ${y}) scale(${s})">
+  <path class="tail" d="M-60 -102Q-78 -92 -74 -60" fill="none" stroke="#b97f45" stroke-width="6" stroke-linecap="round"/>
+  ${legs([-52,-34,24,42],-86,86,13,['#b97f45','#d39a58'],'#7d4f28')}
+  <path d="M44 -92Q92 -80 90 -132Q88 -152 94 -168" fill="none" stroke="#d99f5c" stroke-width="22" stroke-linecap="round"/><path d="M50 -84Q88 -80 98 -124" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="91" cy="-187" rx="5" ry="9" fill="#b97f45"/><ellipse cx="108" cy="-174" rx="24" ry="14" transform="rotate(8 108 -174)" fill="#d99f5c"/><ellipse cx="124" cy="-169" rx="12" ry="10.5" fill="#e9bd85"/><circle class="blink" cx="104" cy="-179" r="3" fill="#2a1712"/><circle cx="130" cy="-173" r="1.8" fill="#7d4f28"/><path d="M120 -163q6 3 12 -1" fill="none" stroke="#7d4f28" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-64 -84Q-66 -116 -36 -118Q-22 -146 2 -146Q26 -146 36 -117Q62 -112 60 -88Q56 -64 22 -64H-36Q-60 -64 -64 -84Z" fill="#d99f5c"/><path d="M-62 -78Q-10 -62 58 -78Q50 -64 22 -64H-36Q-56 -64 -62 -78Z" fill="#000" opacity=".11"/>
+  <path d="M-36 -120Q-22 -148 2 -148Q26 -148 38 -119L42 -76Q2 -66 -40 -76Z" fill="#fff0cf"/><path d="M-39 -86Q2 -76 41 -86M-37 -106Q2 -98 39 -106" fill="none" stroke="${o.robe}" stroke-width="6"/>
+  ${rider(2,-144,.84,o)}<path d="M112 -161L116 -186M94 -168L112 -161" stroke="#8b3a2c" stroke-width="3.6" stroke-linecap="round"/><path d="M40 -171Q74 -126 112 -161" fill="none" stroke="#8b3a2c" stroke-width="3.6" stroke-linecap="round"/></g>`;
+const sheep=(x,y,s,f=1,c='#fff6e6')=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><path d="M-16 -16V-2M-4 -14V-2M8 -14V-2M18 -16V-2" stroke="#4a3540" stroke-width="6" stroke-linecap="round"/><g fill="${c}"><circle cx="-22" cy="-32" r="15"/><circle cx="-6" cy="-42" r="18"/><circle cx="14" cy="-39" r="16"/><circle cx="-10" cy="-24" r="15"/><circle cx="12" cy="-24" r="15"/></g><path d="M-34 -24Q0 -6 26 -24Q20 -8 10 -9H-14Q-30 -10 -34 -24Z" fill="#000" opacity=".1"/><ellipse cx="31" cy="-38" rx="12" ry="15" fill="#4a3540"/><ellipse cx="18" cy="-42" rx="8" ry="4.5" transform="rotate(24 18 -42)" fill="#4a3540"/><circle cx="26" cy="-52" r="8" fill="${c}"/><g class="blink"><circle cx="35" cy="-40" r="3.4" fill="#fff"/><circle cx="36" cy="-40" r="1.7" fill="#1d1218"/></g></g>`;
+const cow=(x,y,s,f=1)=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><path class="tail" d="M-66 -96Q-86 -80 -80 -46" fill="none" stroke="#8c4a30" stroke-width="6" stroke-linecap="round"/>${legs([-54,-34,24,44],-58,58,16,['#7a3e28','#9b5436'])}
+  <path d="M-70 -78Q-72 -112 -40 -112H44Q72 -110 70 -76Q66 -42 34 -42H-38Q-66 -42 -70 -78Z" fill="#b5653f"/><path d="M-40 -112Q-52 -78 -22 -76Q8 -78 2 -112Z" fill="#fff0dc"/><path d="M12 -42Q14 -66 38 -64Q56 -60 52 -46L34 -42Z" fill="#fff0dc"/>
+  <path d="M62 -138Q52 -160 64 -166M100 -138Q112 -158 100 -166" fill="none" stroke="#f5e5c3" stroke-width="8" stroke-linecap="round"/><ellipse cx="50" cy="-124" rx="15" ry="8" fill="#8c4a30"/><ellipse cx="113" cy="-124" rx="15" ry="8" fill="#8c4a30"/>
+  <rect x="56" y="-144" width="50" height="62" rx="22" fill="#b5653f"/><path d="M81 -144Q70 -118 74 -98H88Q92 -118 81 -144Z" fill="#fff0dc"/><ellipse cx="81" cy="-90" rx="26" ry="16" fill="#f3b9a6"/><circle cx="72" cy="-91" r="3" fill="#7d4238"/><circle cx="90" cy="-91" r="3" fill="#7d4238"/><g class="blink"><circle cx="66" cy="-119" r="4" fill="#2a1712"/><circle cx="96" cy="-119" r="4" fill="#2a1712"/></g></g>`;
+const manger=(x,y,s,baby=true)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-44 0L30 -46M44 0L-30 -46" stroke="#6b3a22" stroke-width="10" stroke-linecap="round"/>
+  <path d="M-66 -66Q-50 -88 -34 -76Q-10 -92 10 -78Q36 -92 66 -66Z" fill="#ffd862"/><path d="M-58 -70l-14 -14M-40 -78l-4 -14M44 -78l8 -14M60 -70l14 -10" stroke="#ffd862" stroke-width="5" stroke-linecap="round"/>
+  ${baby?`<g class="bob"><path d="M-22 -64Q-26 -90 4 -92Q44 -92 52 -66Z" fill="#fffaf0"/><path d="M2 -92Q10 -78 4 -65M22 -90Q30 -78 24 -65" fill="none" stroke="#cfe0ea" stroke-width="4"/><circle cx="-24" cy="-84" r="20" fill="#fffaf0"/><circle cx="-25" cy="-84" r="15" fill="${SK}"/><path d="M-36 -92Q-26 -104 -14 -92Q-25 -96 -36 -92Z" fill="${HR}"/><path d="M-33 -83q3 3 6 0M-23 -83q3 3 6 0M-28 -76q3 3 6 0" fill="none" stroke="#2a1712" stroke-width="2" stroke-linecap="round"/><circle cx="-34" cy="-77" r="2.6" fill="#e0705a" opacity=".6"/><circle cx="-16" cy="-77" r="2.6" fill="#e0705a" opacity=".6"/></g>`:''}
+  <path d="M-72 -68H72L54 -30H-54Z" fill="#9a5a34"/><path d="M-65 -52H65M-59 -40H59" stroke="#7a4326" stroke-width="3"/><path d="M40 -68H72L54 -30H30Z" fill="#000" opacity=".14"/></g>`;
+const arch=(x,y,w,h,c,k='')=>`<path class="${k}" d="M${x-w/2} ${y}V${y-h+w/2}A${w/2} ${w/2} 0 0 1 ${x+w/2} ${y-h+w/2}V${y}Z" fill="${c}"/>`;
+/* walls carry on z units below the base line so the ground in front always hides the bottom edge */
+const house=(x,y,w,h,c,o={})=>{const z=o.z??70;return `<rect x="${x}" y="${y-h}" width="${w}" height="${h+z}" fill="${c}"/>${o.dome?`<path d="M${x+w*.18} ${y-h}A${w*.32} ${w*.32} 0 0 1 ${x+w*.82} ${y-h}Z" fill="${c}"/><path d="M${x+w*.5} ${y-h-w*.32}A${w*.32} ${w*.32} 0 0 1 ${x+w*.82} ${y-h}H${x+w*.62}Z" fill="#000" opacity=".14"/>`:''}<rect x="${x+w*.74}" y="${y-h}" width="${w*.26}" height="${h+z}" fill="#000" opacity=".14"/><rect x="${x-5}" y="${y-h-7}" width="${w+10}" height="12" rx="3" fill="${c}"/><rect x="${x-5}" y="${y-h-7}" width="${w+10}" height="12" rx="3" fill="#fff" opacity=".18"/>${o.win?arch(x+w*.38,y-h*.5,w*.24,h*.26,o.win):''}${o.door?arch(x+w*.5,y+z,w*.3,h*.44+z,o.door):''}`};
+const palm=(x,y,s,c='#2f8a5b')=>at(x,y,s,`<path d="M-7 0Q4 -60 -4 -122L8 -122Q18 -60 9 0Z" fill="#8a5632"/>${[-158,-196,-120,-66,-18,14].map(a=>`<path d="M0 -4Q36 -28 76 4Q36 -8 0 6Z" fill="${c}" transform="translate(2 -122) rotate(${a})"/>`).join('')}<circle cx="-3" cy="-114" r="6" fill="#6f3b22"/><circle cx="9" cy="-114" r="6" fill="#6f3b22"/>`);
+const bubble=(x,y,w,t)=>`<g><rect x="${x-w/2}" y="${y-44}" width="${w}" height="44" rx="20" fill="#fff"/><path d="M${x-10} ${y-3}L${x} ${y+15}L${x+12} ${y-3}Z" fill="#fff"/><text x="${x}" y="${y-14}" font-size="23" text-anchor="middle" fill="#3b1f45">${t}</text></g>`;
+const jar=(x,y,s,c)=>at(x,y,s,`<path d="M-10 -58H10V-48Q30 -38 26 -16Q22 0 0 0Q-22 0 -26 -16Q-30 -38 -10 -48Z" fill="${c}"/><path d="M4 -58H10V-48Q30 -38 26 -16Q22 0 6 0Q20 -24 4 -48Z" fill="#000" opacity=".15"/><path d="M-25 -28Q0 -20 25 -28" fill="none" stroke="#fff3cf" stroke-width="4" opacity=".7"/>`);
+
+const party=()=>`<g id="party" class="fade" pointer-events="none">${Array.from({length:26},(_,i)=>`<path class="fall" style="animation-delay:-${(i*.77%4).toFixed(2)}s;animation-duration:${4+i%4}s" d="${starP(60+i*173%900,0,13,6,5)}" fill="${['#ffd866','#fff','#8fe0da','#ffc2b0'][i%4]}"/>`).join('')}</g>`;
+/* the donkey and Joseph walk on the spot while the land slides past them */
+function trek(r,st,k){const go=['#trek','#jo'].map(r);r('#far').style.transform=`translateX(${-k*45}px)`;r('#mid').style.transform=`translateX(${-k*136}px)`;r('#near').style.transform=`translateX(${-k*250}px)`;
+ go.forEach(e=>e.classList.add('go'));r('.tb').classList.add('trot');for(let i=0;i<6;i++)clop(i*.24);clearTimeout(st.t);st.t=setTimeout(()=>{go.forEach(e=>e.classList.remove('go'));r('.tb').classList.remove('trot')},1550)}
+
+/* ---------- the story ---------- */
+const S=[
+{id:'cover',name:'Cover',bg:'#14324a',ink:'#fff4d6',art:()=>sky('cover','#0a2b45','#17627a','#e98f7c')+stars(77,170,330)+glow('cs','#ffeeb0',.75)+
+  tap('star','The bright star',orb('cs',500,322,190)+`<g class="float">${bigStar(500,322,.95)}</g>`,[500,322,58])+
+  `<path d="M-1000 470Q-500 380 0 450T600 430T1100 440T2000 420V700H-1000Z" fill="#7b5a86"/>`+
+  [[300,470,70,58,'#5d4577'],[372,474,56,86,'#6a4d80'],[430,470,86,64,'#563f70',1],[518,470,62,94,'#6a4d80'],[582,474,92,60,'#5d4577',1],[676,470,58,78,'#563f70'],[210,480,80,46,'#4e3a68'],[742,478,80,48,'#4e3a68'],[60,484,90,60,'#5d4577',1],[880,484,96,64,'#563f70',1]].map(([x,y,w,h,c,d])=>house(x,y,w,h,c,{dome:d,win:'#ffdb76'})).join('')+
+  `<path d="M-1000 500Q-300 440 200 486T800 476T2000 490V700H-1000Z" fill="#3c3a66"/>`+palm(160,520,.8,'#2b5d6c')+palm(850,516,.9,'#2b5d6c')+
+  `<path d="M-1000 560Q0 520 500 548T2000 540V700H-1000Z" fill="#14324a"/>`+
+  `<g><g>${donkey(490,560,.62,maryRides)}</g><g>${joseph(616,564,.72,{pose:'hold',staff:1})}</g></g>`},
+
+{id:'gabriel',name:'An angel visits Mary',bg:'#8c3527',ink:'#fff1d8',ref:'Luke 1:26-38',
+ text:'Mary lived in a little town called Nazareth. One day, God sent the angel Gabriel to see her. “You don’t need to be scared, Mary,” he told her. “God is very pleased with you. You will have a baby boy, and his name will be Jesus.” Mary was surprised, but she trusted God. She said yes!',
+ hint:'Tap the window. Who is coming?',know:'Gabriel told Mary something wonderful: her baby would be God’s own Son, and his kingdom would never end. (Luke 1:32-35)',
+ art:()=>`<rect x="-1000" y="-1600" width="3000" height="2300" fill="#f4b581"/><path d="M-1000 90H2000V108H-1000Z" fill="#a34a31"/>${[-420,-220,-20,180,380,580,780,980,1180,1380].map(x=>`<rect x="${x}" y="68" width="26" height="60" rx="5" fill="#7e3524"/>`).join('')}
+  <path d="M-1000 420Q500 400 2000 420V520H-1000Z" fill="#e2925f"/>${floor(500,'#a8452f')}<path d="M-1000 560Q400 540 2000 566V800H-1000Z" fill="#8c3527"/>`+glow('gb','#fff7cf',1)+
+  tap('window','The window',arch(320,360,150,210,'#c4683f')+arch(320,352,124,190,'#8ed6dc')+`<path d="M258 316Q300 284 340 306T382 300V352H258Z" fill="#7fb069"/><circle cx="352" cy="222" r="20" fill="#fff0a0"/><path d="M320 164V352M258 270H382" stroke="#c4683f" stroke-width="7"/>`,[320,262,62])+
+  `<g id="gab" class="fade">${orb('gb',345,350,235)}<g class="float">${angel(345,520,1.65,{pose:'wave'})}</g></g>`+
+  `<path d="M560 540Q680 520 800 542L786 562Q680 546 574 562Z" fill="#2c8c8c"/><g id="ma" class="fb">${mary(670,546,1.55,{pose:'pray',flip:1})}</g>`+
+  `<rect x="770" y="300" width="230" height="14" rx="5" fill="#7e3524"/>${jar(812,300,.8,'#2c8c8c')}${jar(870,300,.62,'#e4573d')}${jar(935,300,.9,'#f2c14e')}`+jar(782,556,1.25,'#d9643f')+jar(40,556,1.5,'#2c8c8c')+arch(1160,500,150,280,'#7e3524')+arch(-160,500,160,300,'#7e3524')+jar(1290,556,1.4,'#f2c14e'),
+ tap(n,g,r){r('#gab').classList.add('on');chime([523,659,784,1047,1319]);hop(r('#ma'));finish('Gabriel is here! God has chosen Mary for a very special job.')}},
+
+{id:'joseph',name:'Joseph has a dream',bg:'#243a6b',ink:'#fff4d6',ref:'Matthew 1:18-25',
+ text:'Joseph was a good man who was going to marry Mary. When he heard about the baby, he didn’t know what to do. That night, an angel came to him in a dream and told him that the baby was from God. Joseph woke up and did just what the angel had said. He took Mary home to be his wife.',
+ hint:'Shhh! Tap Joseph to see his dream.',know:'The angel told Joseph to name the baby Jesus. The name means “the Lord saves.” (Matthew 1:21)',
+ art:()=>`<rect x="-1000" y="-1600" width="3000" height="2300" fill="#4a69a8"/><path d="M-1000 -1600H2000V60H-1000Z" fill="#3f5c98"/>${floor(490,'#2f4a83')}<path d="M-1000 552Q400 530 2000 556V800H-1000Z" fill="#243a6b"/>`+glow('jd','#ffeeb0',.9)+
+  arch(270,300,110,150,'#2f4a83')+arch(270,294,90,132,'#14224f')+`<path d="M292 200A26 26 0 1 0 300 244A30 30 0 0 1 292 200Z" fill="#ffeeb0"/><circle class="tw" cx="244" cy="262" r="3" fill="#fff"/>`+
+  `<g><rect x="700" y="420" width="270" height="18" rx="5" fill="#b8754a"/><path d="M722 438V500M944 438V500" stroke="#8a5232" stroke-width="16"/><path d="M730 420v-34h60v34z" fill="#d99a63"/><path d="M826 418l64 -34 10 14 -58 26z" fill="#d7dfe8"/><path d="M886 388l26 -20 12 18 -24 14z" fill="#8a5232"/></g><path d="M1080 500V200M1120 500V170M1160 500V220" stroke="#b8754a" stroke-width="20"/><path d="M-160 490V280H40V490" fill="none" stroke="#b8754a" stroke-width="18"/><path d="M-160 380H40" stroke="#b8754a" stroke-width="14"/>`+
+  tap('joseph','Joseph asleep',`<path d="M236 540V566M620 540V566" stroke="#6b3a22" stroke-width="20" stroke-linecap="round"/><rect x="204" y="428" width="24" height="120" rx="9" fill="#8a5232"/><rect x="626" y="466" width="22" height="82" rx="9" fill="#8a5232"/><rect x="214" y="504" width="424" height="32" rx="8" fill="#a3683f"/>
+   <rect x="226" y="480" width="402" height="30" rx="13" fill="#fff4e0"/><rect x="230" y="446" width="116" height="46" rx="22" fill="#fff"/><path d="M240 482Q288 494 338 480Q336 492 322 492H252Q242 492 240 482Z" fill="#cfdcf0"/>
+   <path d="M322 446Q350 434 396 440V488H326Q312 468 322 446Z" fill="${JO.robe}"/>
+   <g transform="translate(300 446) rotate(-70) scale(1.5) translate(0 111)">${headBack({})}${headFront({beard:true,sleep:1})}</g>
+   <g class="sleep"><path d="M362 494Q356 446 392 438Q450 428 512 446Q556 456 580 446Q594 428 610 440Q628 456 626 494Z" fill="#d9573f"/><path d="M428 434Q420 464 426 494M492 441Q484 468 490 494M556 452Q548 474 554 494" fill="none" stroke="#ffd866" stroke-width="7"/><path d="M362 494Q356 446 392 438L410 436Q380 450 384 494Z" fill="#fff4e0"/>
+   ${sleeve('M366 458Q398 444 436 462',JO.robe,19)}<circle cx="446" cy="467" r="10" fill="${SK}"/></g>`,[302,446,58])+
+  `<g id="zz" fill="#fff4d6"><text class="float" x="340" y="400" font-size="30">z</text><text class="float" style="animation-delay:-1s" x="366" y="366" font-size="40">z</text><text class="float" style="animation-delay:-2s" x="398" y="322" font-size="54">z</text></g>`+
+  `<g id="dream" class="show"><g fill="#bcd6f7"><circle cx="352" cy="394" r="9"/><circle cx="382" cy="364" r="15"/><circle cx="500" cy="230" r="86"/><circle cx="590" cy="170" r="98"/><circle cx="700" cy="200" r="92"/><circle cx="680" cy="286" r="84"/><circle cx="560" cy="294" r="78"/></g>${orb('jd',602,226,150)}<g class="float">${angel(602,340,1.35,{pose:'up'})}</g></g>`,
+ tap(n,g,r){r('#zz').classList.add('off');r('#dream').classList.add('on');chime([392,523,659,784]);finish('“Joseph, take care of Mary. Her baby is from God!”')}},
+
+{id:'journey',name:'The long road to Bethlehem',bg:'#e9ad5a',ink:'#3b1d14',ref:'Luke 2:1-5',
+ text:'The ruler of Rome wanted to count all the people. Everyone had to go to the town their family came from. So Mary and Joseph set off for Bethlehem, the town of King David. It was a long, long way to go, and Mary’s baby would be coming soon.',
+ hint:'Tap the donkey to help them walk to Bethlehem.',know:'The trip was around 90 miles. That is days and days of walking! The Bible doesn’t say they had a donkey, but many people like to picture one.',
+ art:()=>sky('jr','#3fb0bd','#9adbd2','#fdeec2')+`<circle cx="700" cy="110" r="46" fill="#fff3b0"/>`+
+  `<g id="far" class="slide"><path d="M-1200 420Q-900 300 -600 380T0 340T500 370T1000 320T1500 370T2600 330V700H-1200Z" fill="#e7b49a"/></g>`+
+  `<g id="mid" class="slide"><path d="M-1200 460Q-700 380 -300 440T500 410T1100 440T1700 400T3000 430V700H-1200Z" fill="#d68a62"/>${palm(250,452,.8)}${palm(-60,450,.9)}${palm(900,450,.7)}${palm(960,454,.95)}
+   ${[[1190,-0,78,64,'#fbe3c0',1],[1262,6,60,100,'#f3cfa2'],[1318,0,92,72,'#fbe3c0'],[1404,4,64,112,'#eebf94',1],[1464,0,90,70,'#fbe3c0'],[1226,30,80,56,'#f6d7ad'],[1370,34,90,60,'#ffeccd',1]].map(([x,y,w,h,c,d])=>house(x,420+y,w,h,c,{dome:d,win:'#6b4a7a',door:'#8a4a34'})).join('')}${palm(1180,466,.85)}</g>`+
+  `<path d="M-1000 462Q400 430 2000 466V800H-1000Z" fill="#f2c37a"/>`+
+  `<g id="near" class="slide">${[-420,-100,240,760,1240,1660,2120,2500].map((x,i)=>`<path d="M${x} 492q6 -34 34 -30q26 -16 44 6q22 6 18 24z" fill="${i%2?'#b9794a':'#6f9a56'}"/>`).join('')}</g>${floor(548,'#e9ad5a')}`+
+  `<ellipse cx="480" cy="572" rx="230" ry="13" fill="#b9773a" opacity=".45"/>`+
+  tap('donkey','The donkey',`<g id="trek"><g class="tb">${donkey(410,574,1.12,maryRides)}</g></g>`,[524,432,50])+
+  `<g id="jo">${joseph(640,578,1.12,{pose:'hold',staff:1})}</g>`,
+ init(st){st.n=0},
+ tap(n,g,r,st){if(st.n>=5){heehaw();return hop(r('#trek'))}st.n++;const k=st.n;trek(r,st,k);
+  if(k===5){chime([523,659,784],1.3);finish('You made it! Here is Bethlehem.')}else say(['Clip, clop! Off they go.','Over the hills. Keep going!','Past the palm trees. Keep going!','Is that a town? One more!'][k-1])}},
+
+{id:'no-room',name:'No room!',bg:'#4b2858',ink:'#fff0dc',ref:'Luke 2:6-7',
+ text:'Bethlehem was packed with people. Mary and Joseph were very tired, and it was almost time for the baby to be born. They needed somewhere to sleep. But there was no room for them!',
+ hint:'Knock on all three doors.',know:'The Bible never talks about a grumpy innkeeper. It just tells us there was no room, so Mary used a manger for the baby’s bed.',
+ art:()=>sky('nr','#3d2a6b','#a1477f','#ff9a76')+stars(31,60,90)+
+  `<path d="M-1000 400Q-300 330 300 380T1200 350T2000 380V700H-1000Z" fill="#8a3f77"/>`+[[-330,480,150,170,'#a75a86',1],[-160,486,130,130,'#b96a88'],[0,480,150,190,'#a75a86'],[880,486,130,150,'#b96a88',1],[1030,480,150,200,'#a75a86'],[1200,486,140,140,'#b96a88']].map(([x,y,w,h,c,d])=>house(x,y,w,h,c,{dome:d,win:'#ffd866',door:'#5a2a5c'})).join('')+
+  glow('lt','#ffe08a',.9)+
+  `<g id="stable">${orb('lt',735,440,190,'fade')}<path d="M650 486V392M814 486V392" stroke="#6b3a22" stroke-width="13"/><path d="M656 392H808V486H656Z" fill="#5c2b3a"/><path class="fade" d="M656 392H808V486H656Z" fill="#ffc95e"/><path d="M634 396L732 334L830 396Z" fill="#8a4a2c"/><path d="M732 334L830 396H768Z" fill="#000" opacity=".16"/>${manger(732,486,.62,false)}</g>`+
+  floor(484,'#6b3a72')+`<path d="M-1000 540Q400 516 2000 548V800H-1000Z" fill="#4b2858"/>`+
+  [[188,190,'#ffd1a6','#d9573f'],[338,226,'#f7b58d','#2c8c8c'],[488,180,'#ffdfb8','#7b3fa0']].map(([x,h,c,dc],i)=>{const m=x+68;return tap('d'+i,'Door '+(i+1),house(x,488,136,h,c,{dome:i===1,z:0})+arch(m-26,488-h*.6,30,40,'#ffd866')+arch(m+30,488-h*.6,30,40,'#ffd866')+arch(m,488,64,104,'#5a2a3c')+arch(m,488,54,98,'#ffd866')+`<g>${person(m,488,.6,{robe:dc,cloth:i%2?'#fff0d0':null,beard:i!==1,d:i})}</g>`+`<g class="leaf">${arch(m,488,54,98,dc)}<path d="M${m-10} 488V398M${m+10} 488V398" stroke="#000" stroke-opacity=".18" stroke-width="3"/><circle cx="${m+17}" cy="440" r="4.5" fill="#ffe08a"/></g>`+`<g class="show">${bubble(m,360-(i===1?8:0),122,['No room!','All full!','Sorry!'][i])}</g>`,[m,430,38])}).join('')+
+  `<g id="fam" class="slide" pointer-events="none">${joseph(400,592,.95,{pose:'hold',staff:1})}${mary(320,592,.9,{pose:'pray'})}</g>`,
+ init(st){st.n=0},
+ tap(n,g,r,st){knock();if(g.classList.contains('on'))return;g.classList.add('on','used');st.n++;
+  if(st.n===3){later(()=>{r('#stable').classList.add('on');r('#fam').classList.add('go');r('#fam').style.transform='translateX(236px)';later(()=>r('#fam').classList.remove('go'),1500);chime([392,494,587])},900);finish('But look! There is a place where the animals stay.')}else say(['“Sorry, there is no room here.” Try another door.','“We are full too!” One more door.'][st.n-1])}},
+
+{id:'born',name:'Jesus is born!',bg:'#f6c64f',ink:'#3f1a14',ref:'Luke 2:6-7',
+ text:'That night, baby Jesus was born! Mary wrapped him up snugly in strips of cloth. She laid him in a manger, the box that holds hay for the animals. God’s own Son had come into the world as a tiny baby.',
+ hint:'Say hello to all three animals, then tap baby Jesus.',know:'The Bible doesn’t tell us which animals were there. But a manger is a feeding box, so animals may have been close by!',
+ art:()=>`<rect x="-1000" y="-1600" width="3000" height="2300" fill="#7c3b2c"/>${Array.from({length:22},(_,i)=>`<path d="M${-820+i*122} -900V520" stroke="#682e24" stroke-width="7"/>`).join('')}`+glow('bs','#ffe9a0',.95)+
+  `<path d="M390 -900H610V210H390Z" fill="#123f5c"/>${`<circle cx="430" cy="40" r="3" fill="#fff" class="tw"/><circle cx="575" cy="66" r="3" fill="#fff"/><circle cx="450" cy="-120" r="3" fill="#fff"/><circle cx="560" cy="-220" r="3" fill="#fff"/><circle cx="420" cy="-300" r="3" fill="#fff"/>`}<path d="M382 -900V216H618V-900" fill="none" stroke="#a5583a" stroke-width="18"/>`+
+  `<path d="M-1000 232H2000V256H-1000Z" fill="#a5583a"/>${[150,850,-250,1250].map(x=>`<path d="M${x} -900V520" stroke="#a5583a" stroke-width="28"/>`).join('')}`+
+  `<path d="M500 110L250 520H750Z" fill="#ffe9a0" opacity=".28"/>${orb('bs',500,470,230)}<g class="float">${bigStar(500,104,.7)}</g>`+
+  `<path d="M-1000 500Q-200 462 200 488T900 478T2000 500V800H-1000Z" fill="#e0a637"/>`+
+  tap('cow','The cow',`<g class="h">${cow(262,500,1.12)}</g>`,[353,378,46])+tap('donkey','The donkey',`<g class="h">${donkey(748,500,1.05,'',-1)}</g>`,[660,362,46])+
+  `<path d="M-1000 540Q0 512 500 530T2000 536V800H-1000Z" fill="#f6c64f"/>${[-300,-120,60,240,420,590,740,930,1100,1300].map((x,i)=>`<path d="M${x} ${552+i%3*8}l22 -12M${x+16} ${556+i%3*8}l26 4M${x+34} ${548+i%3*8}l12 -14" stroke="#d99a2b" stroke-width="4" stroke-linecap="round"/>`).join('')}`+
+  joseph(628,568,1.2,{pose:'hold',flip:1,staff:1})+mary(382,572,1.25,{kneel:1,pose:'pray'})+
+  tap('baby','Baby Jesus',`<g class="h">${manger(505,582,1.12)}</g>`,[480,487,36])+`<g id="hearts" class="show">${[[430,420,1],[505,380,1.3],[575,424,.9]].map(([x,y,s],i)=>`<g class="float" style="animation-delay:-${i}s">${at(x,y,s,'<path d="M0 10C-24 -8 -14 -26 0 -14C14 -26 24 -8 0 10Z" fill="#e8475a"/>')}</g>`).join('')}</g>`+
+  tap('sheep','The lamb',`<g class="h">${sheep(722,588,1.25,-1)}</g>`,[712,548,46])+sheep(262,586,.95),
+ init(st){st.met=new Set},
+ tap(n,g,r,st){hop(g.querySelector('.h'));g.classList.add('used');if(n==='baby'){r('#hearts').classList.add('on');chime([523,659,784,1047]);st.met.add('baby')}else{({cow:moo,donkey:heehaw,sheep:baa})[n]();st.met.add(n)}
+  if(st.met.size===4)finish('Welcome, Jesus! Everyone is so happy you are here.');else say({cow:'Moooo! says the cow.',donkey:'Hee-haw! says the donkey.',sheep:'Baaa! says the little lamb.',baby:'Hello, baby Jesus.'}[n])}},
+
+{id:'shepherds',name:'Good news for shepherds',bg:'#17503f',ink:'#fdf6d8',ref:'Luke 2:8-14',
+ text:'Out in the fields, shepherds were looking after their sheep in the dark. Suddenly, an angel came, and bright light shone all around! “I bring good news that will make everyone glad,” the angel said. “Your Savior was born today in Bethlehem! Look for a baby lying in a manger.”',
+ hint:'Tap the sky again and again. What happens?',know:'Shepherds slept outside to keep their sheep safe. God chose these ordinary people to be the first to hear the good news.',
+ art:()=>sky('sh','#0b2f55','#1b6d86','#74bfae')+stars(9,150,330)+glow('sg','#fff3b8',.95)+`<rect id="bright" class="fade" x="-1000" y="-1600" width="3000" height="2300" fill="#ffd98a" fill-opacity=".34"/>`+
+  [[706,410,44,34],[744,406,36,56],[776,408,50,38],[822,404,38,48]].map(([x,y,w,h])=>house(x,y,w,h,'#2f6f74',{win:'#ffdb76'})).join('')+`<path d="M-1000 440Q-400 340 100 420T900 380T2000 420V700H-1000Z" fill="#2a7a63"/>`+
+  tap('sky','The night sky',`<rect x="-1000" y="-1600" width="3000" height="2010" fill="#000" fill-opacity="0"/>`+
+   [[272,218],[728,218],[232,320],[768,320],[420,116],[580,116],[262,112],[738,112]].map(([x,y],i)=>`<g class="show ang">${`<g class="float" style="animation-delay:-${i*.6}s">${angel(x,y,.72,{pose:i%2?'up':'pray',robe:['#fff3cf','#ffd9d0','#d6f0ee'][i%3],hair:['#3a241c','#8a4b2a','#5a2f1d'][i%3],skin:['#c98f63','#a5683f','#8a5535'][i%3]})}</g>`}</g>`).join(''),[272,170,42])+
+  `<g pointer-events="none">${orb('sg',500,270,210)}<g class="float">${angel(500,372,1.35,{pose:'up'})}</g></g>`+
+  `<path d="M-1000 490Q-200 420 300 466T1100 450T2000 480V800H-1000Z" fill="#1f6650"/>`+
+  person(280,543,1.15,{...SH[0],pose:'up'})+person(400,546,1.05,{...SH[1],pose:'pray',d:1})+person(700,543,1.15,{...SH[2],pose:'hold',staff:1,flip:1,d:2})+
+  `<path d="M-1000 560Q0 530 500 552T2000 550V800H-1000Z" fill="#17503f"/>`+
+  [[210,590,1,1],[340,594,.8,-1],[500,592,1.1,1],[610,590,.85,-1],[780,592,1.05,-1],[-60,590,1.1,1],[1030,590,1,-1]].map(([x,y,s,f],i)=>tap('sheep'+i,'A sheep',`<g class="h">${sheep(x,y,s,f)}</g>`,[x+4*f,y-32*s,46*s],1)).join(''),
+ init(st){st.n=0},
+ tap(n,g,r,st){if(n!=='sky'){baa(1+(+n.slice(5)%3)*.15);g.classList.add('used');return hop(g.querySelector('.h'))}
+  const a=g.querySelectorAll('.ang');if(st.n>=a.length)return chime([523,659,784,1047]);a[st.n].classList.add('on');pad([392,440,494,523,587,659,698,784][st.n]);st.n++;const nx=[[272,218],[728,218],[232,320],[768,320],[420,116],[580,116],[262,112],[738,112]][st.n];if(nx)g.querySelector('.ring').setAttribute('transform',`translate(${nx[0]} ${nx[1]-48})`);
+  if(st.n===a.length){r('#bright').classList.add('on');chime([523,659,784,1047,1319],.3);finish('The whole sky is praising God, singing about glory and peace!')}else say(`${st.n===1?'One angel joins':st.n+' angels join'} in. Keep tapping!`)}},
+
+{id:'tell',name:'The shepherds tell everyone',bg:'#2d2a63',ink:'#fff4d6',ref:'Luke 2:15-20',
+ text:'The shepherds hurried to Bethlehem. There they found Mary, Joseph and baby Jesus in the manger, just as the angel had said! They couldn’t keep it a secret. They told people all about it, and everyone was amazed. Then they went back to their sheep, praising God all the way.',
+ hint:'Tap the dark houses to share the good news.',know:'Mary kept all these things in her heart and thought about them often. (Luke 2:19)',
+ art:()=>sky('tl','#141a4e','#40408f','#a35f9d')+stars(55,120,260)+glow('ts','#ffe9a0',.9)+
+  `<path d="M-1000 380Q-300 300 300 350T1200 330T2000 360V700H-1000Z" fill="#53468f"/>`+[[-360,470,130,120,'#7668ad',1],[-200,476,110,160,'#6a5ca3'],[-60,470,140,110,'#7668ad'],[900,476,120,130,'#6a5ca3',1],[1040,470,130,170,'#7668ad'],[1200,476,150,120,'#6a5ca3']].map(([x,y,w,h,c,d])=>house(x,y,w,h,c,{dome:d,win:'#ffd866'})).join('')+
+  [[392,370,120,110,'#8d7cc0',0],[532,362,124,120,'#a08bc9',1],[676,370,130,106,'#8d7cc0',0],[376,482,136,112,'#e6b2a0',1],[528,482,134,124,'#f0c9a4',0],[678,482,140,108,'#dd9f9a',1]].map(([x,y,w,h,c,d],i)=>{const m=x+w/2,wy=y-(i<3?34:18);return tap('h'+i,'A dark house',house(x,y,w,h,c,{dome:d,z:i<3?90:20})+arch(m,wy,58,74,'#2a2450','w')+`<clipPath id="wc${i}">${arch(m,wy,58,74,'#000')}</clipPath><g clip-path="url(#wc${i})"><g class="rise"><g>${person(m,wy+34,.66,{robe:['#d9573f','#2c8c8c','#e0a637','#7b3fa0','#2f77c9','#c4694a'][i],cloth:i%2?'#fff0d0':null,beard:i%3===0,pose:'up',d:i})}</g></g></g><rect x="${m-38}" y="${wy-3}" width="76" height="9" rx="3" fill="#fff0d0"/>`,[m,wy-36,32])}).join('')+
+  orb('ts',262,430,170)+`<g class="float">${bigStar(262,250,.55)}</g><path d="M190 500V390M336 500V390" stroke="#6b3a22" stroke-width="12"/><path d="M194 392H332V500H194Z" fill="#ffc95e"/><path d="M168 396L262 322L358 396Z" fill="#8a4a2c"/><path d="M262 322L358 396H300Z" fill="#000" opacity=".16"/>${joseph(306,500,.62)}${mary(218,500,.6,{pose:'pray'})}${manger(262,506,.5)}`+
+  `<path d="M-1000 496Q400 486 2000 500V800H-1000Z" fill="#3d3978"/><path d="M-1000 566Q400 540 2000 570V800H-1000Z" fill="#2d2a63"/>`+
+  `<g id="run" pointer-events="none">${SH.map((o,i)=>`<g>${person(410+i*105,592,.76,{...o,pose:i===1?'up':'wave',d:i})}</g>`).join('')}</g>${sheep(740,594,.9)}${sheep(290,594,.8)}`,
+ init(st){st.n=0},
+ tap(n,g,r,st){if(g.classList.contains('on'))return chime([784]);g.classList.add('on','used');chime([[392,494],[440,554],[494,622],[523,659],[587,740],[659,831]][st.n]);st.n++;
+  if(st.n===6)finish('Now the whole street knows. Jesus is born!');else say(['“Good news! The Savior is here!”','“We saw him in a manger!”','“The angels told us!”','“It is all true!”','One more house!'][st.n-1])}},
+
+{id:'herod',name:'The wise men meet King Herod',bg:'#3a3f52',ink:'#fdeedd',ref:'Matthew 2:1-8',
+ text:'Far away in the east, wise men saw a special star. A new king had been born! They traveled to Jerusalem to ask where he was. King Herod did not like that one bit. He wanted to be the only king! “Find the child,” he told them, “then tell me, so I can worship him too.” But Herod was up to no good.',
+ hint:'Tap everyone to hear what they say.',know:'How did they know to look in Bethlehem? Hundreds of years earlier, the prophet Micah wrote that a great ruler would come from that little town. (Micah 5:2)',
+ art:()=>`<rect x="-1000" y="-1600" width="3000" height="2300" fill="#8b90a6"/><path d="M-1000 -1600H2000V60H-1000Z" fill="#757a93"/><path d="M-1000 60H2000V80H-1000Z" fill="#c9a24a"/>`+
+  [-330,-90,150,850,1090,1330].map(x=>`<rect x="${x-24}" y="104" width="48" height="400" fill="#a9aec0"/><rect x="${x+6}" y="104" width="18" height="400" fill="#000" opacity=".12"/><rect x="${x-36}" y="80" width="72" height="26" rx="4" fill="#bcc0cf"/><rect x="${x-34}" y="484" width="68" height="26" rx="4" fill="#bcc0cf"/>`).join('')+
+  [-210,270,730,1210].map(x=>`<path d="M${x-46} 80H${x+46}V290L${x} 262L${x-46} 290Z" fill="#8e2438"/><path d="M${x+20} 80H${x+46}V290L${x+20} 274Z" fill="#000" opacity=".14"/><path d="M${x-22} 190L${x-26} 156L${x-10} 170L${x} 148L${x+10} 170L${x+26} 156L${x+22} 190Z" fill="#e8bd52"/>`).join('')+
+  floor(500,'#4c5268')+`<path d="M-1000 566Q400 548 2000 570V800H-1000Z" fill="#3a3f52"/>`+
+  `<path d="M356 530H644L624 506H376Z" fill="#8e2438"/><rect x="356" y="530" width="288" height="16" fill="#6c1829"/><rect x="392" y="486" width="216" height="22" fill="#b5b9ca"/>`+
+  tap('wise','The wise men',[[356,2],[208,1],[284,0]].map(([x,i])=>person(x,574+(i?0:6),1.12,{...WM[i],pose:i?'down':'wave',d:i})).join('')+`<g class="show">${bubble(290,380,176,'Where is he?')}</g>`,[284,456,42])+
+  tap('teacher','The teacher with the scroll',person(716,578,1.15,{robe:'#3f7f79',cloth:'#f0e3c4',band:'#c9a24a',beard:'#e9e2d8',pose:'give',flip:1,d:1.5})+`<g transform="translate(672 514)"><rect x="-34" y="-24" width="68" height="46" fill="#fbeecb"/><path d="M-22 -12H22M-22 -2H22M-22 8H10" stroke="#9a7a4a" stroke-width="3.5" stroke-linecap="round"/><rect x="-42" y="-30" width="12" height="58" rx="6" fill="#c08a4c"/><rect x="30" y="-30" width="12" height="58" rx="6" fill="#c08a4c"/></g><g class="show">${bubble(708,390,180,'In Bethlehem!')}</g>`,[716,452,42])+
+  tap('herod','King Herod',`<path d="M428 488V262Q428 206 500 188Q572 206 572 262V488Z" fill="#c9a24a"/><path d="M442 488V268Q442 220 500 204Q558 220 558 268V488Z" fill="#8e2438"/><rect x="432" y="408" width="136" height="80" fill="#a88432"/><path d="M546 420L562 268" stroke="#e8bd52" stroke-width="8" stroke-linecap="round"/><circle cx="563" cy="258" r="13" fill="#ffd866"/>${rider(500,410,1.4,{robe:'#5a2350',trim:'#e8bd52',crown:'#ffd23f',beard:true,hair:'#4a2a1c',cross:1})}<path d="M414 398H444V486H424Z" fill="#c9a24a"/><path d="M586 398H556V486H576Z" fill="#c9a24a"/><g class="show">${bubble(500,176,190,'I am the king!')}</g>`,[500,304,42]),
+ init(st){st.met=new Set},
+ tap(n,g,r,st){g.querySelector('.show').classList.add('on');g.classList.add('used');st.met.add(n);if(n==='herod'){voice(150,95,.8,5,420,.2)}else chime(n==='wise'?[523,659,784]:[440,554,659]);
+  if(st.met.size===3){if(!st.done){st.done=1;finish('Uh-oh. Herod is only pretending to be nice. But God is looking after Jesus.')}}else say({wise:'“We saw his star. Where is the new king?”',teacher:'“God’s promise says he will be born in Bethlehem!”',herod:'“Hmph! I am the only king around here.”'}[n])}},
+
+{id:'star',name:'Follow that star!',bg:'#7a2f52',ink:'#fff1dc',ref:'Matthew 2:9-10',
+ text:'The wise men climbed back on their camels and set off for Bethlehem. And there was the star again! It went ahead of them and showed them the way. At last it stopped, right over the place where Jesus was. The wise men were so full of joy!',
+ hint:'Slide the star across the sky, or tap it. The camels will follow!',know:'Bethlehem is only about six miles from Jerusalem, so this last part of their long trip was short.',
+ art:()=>sky('st','#181c52','#6b3f8f','#f58f7a')+stars(123,170,300)+glow('ss','#fff0b0',.8)+
+  `<path d="M-1000 430Q-500 330 0 400T600 380T1100 400T2000 370V700H-1000Z" fill="#b8537d"/><path d="M-1000 480Q-300 400 300 460T1000 430T2000 460V700H-1000Z" fill="#d9705f"/>`+
+  `<g id="home">${orb('ss',764,440,150,'fade')}${house(706,506,116,108,'#ffd9ad',{dome:1})}${arch(740,456,24,32,'#2a2450','w')}${arch(790,546,34,102,'#8a3f4a')}</g>`+palm(860,512,1)+palm(120,480,.8)+house(890,506,100,80,'#eeb48e',{win:'#ffd866'})+house(1010,510,120,110,'#ffd9ad',{win:'#ffd866',dome:1})+
+  `<path d="M-1000 520Q-200 470 400 506T2000 500V800H-1000Z" fill="#a8435c"/><path d="M-1000 576Q300 548 2000 580V800H-1000Z" fill="#7a2f52"/>`+
+  `<g id="car" class="slide">${[[-190,582,2],[-30,574,1],[130,584,0]].map(([x,y,i])=>`<g>${camel(x,y,.88,WM[i])}</g>`).join('')}</g>`+
+  tap('star','The star. Press to move it along',`<g id="sky-star">${orb('ss',0,0,150)}<circle r="80" fill="#000" fill-opacity="0"/><g class="bs">${bigStar(0,0,.85)}</g>${ringAt(0,0,54)}</g>`),
+ init(st,r){st.p=0;const s=r('#sky-star'),svg=s.ownerSVGElement;const set=(p,smooth)=>{if(st.done)return;st.p=Math.max(0,Math.min(1,p));s.style.transition=smooth?'transform 1.2s ease-in-out':'none';s.style.transform=`translate(${270+st.p*494}px,${200-Math.sin(st.p*Math.PI)*70+st.p*40}px)`;r('#car').style.transform=`translateX(${130+st.p*335}px)`;
+    const car=r('#car');car.classList.add('go');clearTimeout(st.t);st.t=setTimeout(()=>car.classList.remove('go'),1500);
+    if(st.p>.96&&!st.done){st.done=1;later(()=>{r('#home').classList.add('on')},700);chime([523,659,784,1047],.4);finish('The star stopped right over the place where Jesus was!')}else if(!st.done&&st.p>.45&&!st.h){st.h=1;say('Keep going! The camels are right behind you.')}};
+  st.set=set;set(0);r('#car').classList.remove('go');let x0=null,moved=0,p0=0;
+  const X=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
+  s.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  s.addEventListener('pointerdown',e=>{dirty[cur]=1;x0=X(e);p0=st.p;moved=0;s.setPointerCapture(e.pointerId)});
+  s.addEventListener('pointermove',e=>{if(x0===null)return;const d=X(e)-x0;if(Math.abs(d)>8)moved=1;if(moved){set(p0+d/494);if(!st.k||performance.now()-st.k>260){st.k=performance.now();clop(0,.5)}}});
+  const up=()=>{if(x0===null)return;x0=null;if(!moved)st.step();st.skip=performance.now()};
+  st.step=()=>{if(st.done){chime([1047,1319,1568]);return hop(r('.bs'))}set(st.p+.25,true);chime([880]);for(let i=0;i<5;i++)clop(i*.25)};
+  s.addEventListener('pointerup',up);s.addEventListener('pointercancel',()=>{x0=null})},
+ tap(n,g,r,st){if(performance.now()-(st.skip||-999)<400)return;st.step()}},
+
+{id:'gifts',name:'Gifts for the King',bg:'#0f5660',ink:'#fff4dc',ref:'Matthew 2:11',
+ text:'The wise men went into the house and saw little Jesus with his mother, Mary. They bowed down low and worshiped him. Then they opened their treasure chests and gave him wonderful gifts: gold, frankincense and myrrh.',
+ hint:'Open all three treasure chests.',know:'The Bible doesn’t say how many wise men there were. We picture three because there were three gifts. By then the family was in a house, and Jesus may have been a toddler!',
+ art:()=>`<rect x="-1000" y="-1600" width="3000" height="2300" fill="#f08e74"/><path d="M-1000 -1600H2000V70H-1000Z" fill="#e67a63"/><path d="M-1000 70H2000V88H-1000Z" fill="#a5403a"/>`+glow('gf','#ffeeb0',.95)+
+  arch(500,300,150,200,'#a5403a')+arch(500,292,124,180,'#1c2a63')+`<g class="float">${bigStar(500,206,.5)}</g><circle cx="462" cy="256" r="3" fill="#fff"/><circle cx="540" cy="250" r="3" fill="#fff" class="tw"/>`+
+  [[-140,'#2c8c8c'],[1140,'#7b3fa0']].map(([x,c])=>`<path d="M${x-90} 130H${x+90}V400L${x+60} 384L${x+30} 400L${x} 384L${x-30} 400L${x-60} 384L${x-90} 400Z" fill="${c}"/><path d="M${x-90} 180H${x+90}M${x-90} 330H${x+90}" stroke="#ffd866" stroke-width="10"/><path d="${starP(x,256,40,18,8)}" fill="#ffd866"/>`).join('')+
+  `<rect x="700" y="240" width="190" height="13" rx="5" fill="#a5403a"/>${jar(742,240,.8,'#2c8c8c')}${jar(806,240,.6,'#f2c14e')}`+
+  floor(460,'#1d7a80')+`<path d="M-1000 540Q400 520 2000 546V800H-1000Z" fill="#0f5660"/><ellipse cx="500" cy="548" rx="390" ry="46" fill="#c9414b"/><ellipse cx="500" cy="548" rx="350" ry="36" fill="none" stroke="#ffd866" stroke-width="6"/>`+
+  orb('gf',330,420,190)+joseph(222,512,1.2)+`<rect x="282" y="462" width="104" height="68" rx="10" fill="#8a4a2c"/>`+mary(330,532,1.25,{kneel:1,pose:'down'})+
+  `<g id="kid" class="fb">${person(402,552,.6,{robe:'#fffaf0',sash:'#8fc7ee',pose:'up',d:.5,hs:1.32})}</g>`+
+  person(560,520,1.12,{...WM[0],kneel:1,flip:1,pose:'give'})+person(664,514,1.12,{...WM[1],kneel:1,flip:1,pose:'pray',d:1})+person(766,520,1.12,{...WM[2],kneel:1,flip:1,pose:'give',d:2})+
+  [[540,'#8a4a2c','gold',`<g fill="#ffd23f" stroke="#d99a1c" stroke-width="2.5"><circle cx="-18" cy="-52" r="12"/><circle cx="18" cy="-52" r="12"/><circle cy="-60" r="13"/><circle cx="-8" cy="-78" r="10"/><circle cx="12" cy="-80" r="9"/></g>`],
+   [655,'#6a3f86','frankincense',`<g fill="#fff0b8"><circle cx="-18" cy="-50" r="11"/><circle cx="2" cy="-54" r="13"/><circle cx="20" cy="-50" r="10"/></g><path class="float" d="M0 -70q-18 -16 0 -32t0 -32M20 -68q-12 -12 0 -24t0 -24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>`],
+   [770,'#1f6f8a','myrrh',at(0,-38,1.05,'')+jar(0,-40,1.0,'#e4573d')]].map(([x,c,n,t],i)=>tap(n,'Treasure chest '+(i+1),`<g transform="translate(${x} 596)" class="ch"><g class="rise">${t}</g><g class="lid"><path d="M-44 -40Q-44 -66 0 -66Q44 -66 44 -40Z" fill="${c}"/><path d="M-44 -40Q-44 -66 0 -66Q44 -66 44 -40Z" fill="#fff" opacity=".14"/><path d="M-24 -40V-63M24 -40V-63" stroke="#ffcf4a" stroke-width="7"/></g><rect x="-44" y="-42" width="88" height="42" rx="5" fill="${c}"/><path d="M-24 -42V0M24 -42V0" stroke="#ffcf4a" stroke-width="7"/><rect x="-9" y="-46" width="18" height="20" rx="4" fill="#ffcf4a"/><circle cy="-36" r="3" fill="#5a2f1d"/></g>`,[x,564,50])).join('')+
+  party(),
+ init(st){st.n=0},
+ tap(n,g,r,st){const c=g.querySelector('.ch');hop(r('#kid'));if(!c.classList.contains('on')){c.classList.add('on');g.classList.add('used');st.n++}chime({gold:[784,988,1175],frankincense:[659,784,988],myrrh:[523,659,880]}[n]);
+  const t={gold:'Gold! A gift fit for a king.',frankincense:'Frankincense! It smells sweet when it burns.',myrrh:'Myrrh! A rich and precious perfume.'}[n];
+  if(st.n===3&&!st.done){st.done=1;say(t);later(()=>{r('#party').classList.add('on');chime([523,659,784,1047,1319,1568]);finish('Three precious gifts for King Jesus!')},2200)}else if(!st.done||st.n===3)say(t)}},
+
+{id:'warning',name:'The wise men take another road',bg:'#f3a883',ink:'#40152b',ref:'Matthew 2:12',
+ text:'Before the wise men went home, God warned them in a dream. They must not go back to King Herod! So they didn’t tell him where Jesus was. They packed up their camels, turned down a different road and went home to their own land.',
+ hint:'Which way is safe? Tap the sign with the sun.',know:'God often used dreams in this story. Joseph had them too! One warned him about Herod, and another told him when it was safe to go home. (Matthew 2:13, 19-20)',
+ art:()=>sky('wn','#5b5fa8','#f29a8e','#ffe0a0')+glow('wg','#fff3b8',.95)+orb('wg',760,350,230)+`<circle cx="760" cy="356" r="52" fill="#fff0a6"/>`+
+  `<path d="M-1000 400Q-300 330 200 372T760 384T1200 370T2000 380V700H-1000Z" fill="#c9789a"/>`+
+  [[196,384,46,96],[240,384,70,70],[308,384,40,108],[268,384,34,120]].map(([x,y,w,h])=>house(x,y,w,h,'#6a4a78',{win:'#ffb35c',z:40})).join('')+`<path d="M285 258V226" stroke="#4a3158" stroke-width="4"/><path d="M285 226L314 235L285 245Z" fill="#8e2438"/>`+
+  `<path d="M-1000 420Q-300 370 200 412T800 404T2000 410V800H-1000Z" fill="#e08a86"/><path d="M-1000 500Q-200 440 400 478T2000 470V800H-1000Z" fill="#eb9a80"/>`+
+  `<path d="M740 405Q700 426 740 446Q800 478 640 510Q420 550 300 640H640Q660 560 780 510Q860 470 780 442Q748 426 762 405Z" fill="#ffdfab"/><path d="M-1000 576Q300 552 2000 580V800H-1000Z" fill="#f3a883"/>`+palm(150,520,.9)+palm(880,500,.95)+
+  `<path d="M500 470V176" stroke="#6b3a22" stroke-width="16" stroke-linecap="round"/>`+
+  tap('home','The road home',`<path d="M494 188H642L682 226L642 264H494Z" fill="#fff0cf"/><path d="M494 188H642L682 226L642 264H494Z" fill="none" stroke="#a5653a" stroke-width="6" stroke-linejoin="round"/><path d="M548 246A28 28 0 0 1 604 246Z" fill="#f2a92c"/><path d="M536 246H616M576 210V200M549 219L542 211M603 219L610 211" stroke="#f2a92c" stroke-width="6" stroke-linecap="round"/>`,[582,227,50])+
+  tap('back','The road to Herod',`<path d="M506 278H376L336 314L376 350H506Z" fill="#d8b4a6"/><path d="M506 278H376L336 314L376 350H506Z" fill="none" stroke="#7d4a3a" stroke-width="6" stroke-linejoin="round"/><path d="M402 334L396 296L416 312L428 290L440 312L460 296L454 334Z" fill="#8e2438"/>`,[428,315,46])+
+  `<g id="car" class="slide">${[[260,2],[410,1],[560,0]].map(([x,i])=>camel(x,588,.72,WM[i])).join('')}</g>`,
+ tap(n,g,r,st){const car=r('#car');if(n==='back'){hop(g);voice(150,95,.6,5,420,.16);if(!st.done)say('Oh no, not that way! King Herod is there.');g.classList.add('used');return}
+  if(st.done){chime([784,988,1175]);return hop(g)}st.done=1;g.classList.add('used');car.classList.add('go');car.style.transition='transform 4.5s ease-in-out';car.style.transform='translate(628px,232px) scale(.3)';for(let i=0;i<14;i++)clop(i*.3,1-i*.06);chime([523,659,784],.2);later(()=>car.classList.remove('go'),4500);finish('Hooray! The wise men are going home a different way.')}},
+
+{id:'egypt',name:'A night trip to Egypt',bg:'#1d4a78',ink:'#fff3d6',ref:'Matthew 2:13-15',
+ text:'An angel came to Joseph in another dream. “Get up!” the angel said. “Take Jesus and Mary to Egypt. King Herod wants to hurt him.” Joseph got up right away. They left that same night, while it was still dark. God kept Jesus safe, all the way to Egypt.',
+ hint:'Light up the stars to help them find the way.',know:'Egypt is the land of the pyramids. They were already more than two thousand years old when Jesus was a little boy!',
+ art:()=>sky('eg','#0a1f49','#1f5a94','#6f86b8')+stars(41,150,320)+`<g id="dawn" class="fade">${sky('ed','#7a6bb5','#f59a8c','#ffe0a0')}</g>`+glow('el','#fff0b0',.8)+
+  `<g id="far" class="slide"><path d="M-1200 420Q-900 320 -600 390T0 350T500 380T1000 340T1500 380T2600 350V700H-1200Z" fill="#40609a"/></g>`+
+  `<g id="mid" class="slide"><g transform="translate(100 0)"><path d="M1330 450L1440 292L1550 450Z" fill="#d9a765"/><path d="M1440 292L1550 450H1466Z" fill="#a97648"/><path d="M1170 460L1310 262L1450 460Z" fill="#efc07a"/><path d="M1310 262L1450 460H1344Z" fill="#b98350"/><path d="M1100 460L1176 350L1252 460Z" fill="#d9a765"/><path d="M1176 350L1252 460H1194Z" fill="#a97648"/></g><path d="M-1200 460Q-700 390 -300 440T500 420T1100 446T1700 420T3000 440V700H-1200Z" fill="#34548a"/>${palm(230,456,.8,'#1f6a6a')}${palm(-60,450,.9,'#1f6a6a')}${palm(850,452,.75,'#1f6a6a')}${palm(1490,470,.8,'#1f6a6a')}</g>`+
+  `<path d="M-1000 466Q400 436 2000 468V800H-1000Z" fill="#2b5f92"/><g id="near" class="slide">${[-420,-100,240,760,1240,1660,2120].map((x,i)=>`<path d="M${x} 494q6 -34 34 -30q26 -16 44 6q22 6 18 24z" fill="${i%2?'#234f80':'#2a7480'}"/>`).join('')}</g>${floor(548,'#1d4a78')}`+
+  `<ellipse cx="480" cy="572" rx="230" ry="13" fill="#0c2747" opacity=".5"/>`+
+  [[250,214],[375,172],[500,208],[625,172],[750,214]].map(([x,y],i)=>tap('s'+i,'Star '+(i+1),`<circle cx="${x}" cy="${y}" r="42" fill="#000" fill-opacity="0"/><path d="${starP(x,y,22,8,4)}" fill="#7fa3d1"/><g class="show">${orb('el',x,y,64)}${bigStar(x,y,.42)}</g>`,[x,y,38])).join('')+
+  tap('donkey','The donkey',`<g id="trek"><g class="tb">${donkey(400,574,1.12,rider(-7,-103,.92,{robe:'#2f77c9',cloth:'#8fc7ee',babe:1}))}</g></g>`,[514,432,46],1)+
+  `<g id="jo">${joseph(636,578,1.12,{pose:'hold',staff:1})}</g>`,
+ init(st){st.n=0},
+ tap(n,g,r,st){if(n==='donkey'){heehaw();return hop(r('#trek'))}if(g.classList.contains('used'))return chime([1047,1319]);g.classList.add('used');g.querySelector('.show').classList.add('on');chime([[523,587,659,784,880][st.n],1047]);trek(r,st,++st.n);
+  if(st.n===5){r('#dawn').classList.add('on');chime([523,659,784],1.3);finish('The sun is coming up. They are safe in Egypt!')}else say(['Shhh! Off they tiptoe.','Good job! Light another star.','Jesus is snug with Mary.','Nearly there. One more star!'][st.n-1])}},
+
+{id:'nazareth',name:'Home at last',bg:'#b5d873',ink:'#20340f',ref:'Matthew 2:19-23',
+ text:'After King Herod had died, an angel told Joseph in a dream that it was safe to go home. So Joseph, Mary and Jesus made the long trip back. They settled down in Nazareth, the little town where the story began. And there Jesus grew up, strong and wise.',
+ hint:'Tap Jesus to watch him grow!',know:'The Bible says Jesus grew up healthy, strong and wise. (Luke 2:40) People knew Joseph as a carpenter, so Jesus may have helped him make things out of wood. (Matthew 13:55)',
+ art:()=>sky('hm','#3aa0d8','#a5e0ee','#fdf3cd')+`<circle cx="250" cy="130" r="44" fill="#fff0a0"/><g fill="#fff" opacity=".9"><path class="float" d="M560 150q6 -30 38 -24q20 -30 52 -8q36 -8 40 32z"/><path class="float" style="animation-delay:-2s" d="M-60 210q6 -30 38 -24q20 -30 52 -8q36 -8 40 32z"/><path class="float" style="animation-delay:-1s" d="M930 190q6 -30 38 -24q20 -30 52 -8q36 -8 40 32z"/></g>`+
+  `<path d="M-1000 380Q-400 270 100 340T800 320T2000 350V700H-1000Z" fill="#8cc58a"/>`+[[384,372,60,54,1],[448,368,46,74],[500,372,56,48],[562,370,50,66,1],[-120,390,90,80],[1000,390,100,90,1]].map(([x,y,w,h,d],i)=>house(x,y,w,h,['#fbe3c0','#f3cfa2'][i%2],{dome:d,win:'#7a6a8a'})).join('')+
+  `<path d="M-1000 420Q-300 350 300 392T1100 380T2000 400V700H-1000Z" fill="#6fb06a"/>`+palm(90,480,1)+palm(960,470,.95)+
+  house(180,500,190,220,'#ffe0b0',{dome:1})+arch(240,390,40,56,'#7a5a6a')+arch(312,502,68,130,'#2f77a8')+
+  `<path d="M642 480V320M836 480V320" stroke="#8a5232" stroke-width="12"/><path d="M622 326L650 290H830L858 326Z" fill="#d9573f"/><path d="M674 326L690 290H726L718 326ZM762 326L758 290H794L806 326Z" fill="#fff0d0"/>`+
+  `<path d="M-1000 490Q0 456 500 482T2000 480V800H-1000Z" fill="#93c65c"/><path d="M-1000 560Q0 530 500 552T2000 550V800H-1000Z" fill="#b5d873"/>`+
+  mary(330,560,1.2,{pose:'down'})+joseph(708,548,1.22,{pose:'wave',flip:1})+
+  `<path d="M650 560V508M812 560V508" stroke="#7a4326" stroke-width="13" stroke-linecap="round"/><rect x="630" y="492" width="204" height="17" rx="5" fill="#b8754a"/><path d="M738 492V470H800V492ZM746 470V450H792V470" fill="#e0a467"/><path d="M652 492q-4 -14 8 -14t6 12M684 492q-4 -12 7 -12t5 10" fill="none" stroke="#f3cf96" stroke-width="5" stroke-linecap="round"/>`+
+  [[212,588],[420,592],[596,590],[784,592],[60,586],[930,588]].map(([x,y],i)=>`<path d="M${x} ${y}v-26M${x} ${y-8}q12 -2 14 -12M${x} ${y-6}q-12 -2 -14 -12" fill="none" stroke="#3f7d3a" stroke-width="5" stroke-linecap="round"/><g class="show fl"><path d="${starP(x,y-34,17,9,6)}" fill="${['#e2405c','#fff','#7b3fa0','#f2873a'][i%4]}"/><circle cx="${x}" cy="${y-34}" r="6" fill="#ffd23f"/></g>`).join('')+
+  tap('jesus','Jesus',`<g class="h">${[.62,.78,.94,1.1].map((s,i)=>`<g class="show kid ${i?'':'on'}">${person(506,582,s,{robe:'#fffaf0',sash:'#5fa8dc',trim:'#cfe4f2',pose:i===3?'wave':'up',d:.5,hs:[1.32,1.22,1.13,1.05][i]})}</g>`).join('')}</g>`,[506,508,46])+party(),
+ init(st){st.n=0},
+ tap(n,g,r,st){hop(g.querySelector('.h'));if(st.n>=3)return chime([784,988,1175]);st.n++;g.querySelectorAll('.kid').forEach((k,i)=>k.classList.toggle('on',i===st.n));const f=pages[cur].querySelectorAll('.fl');for(let i=st.n*2-2;i<st.n*2;i++)f[i].classList.add('on');g.querySelector('.ring').setAttribute('transform',`translate(506 ${[508,488,472,456][st.n]})`);chime([[523,659],[587,740],[523,659,784,1047,1319,1568]][st.n-1]);
+  if(st.n===3){r('#party').classList.add('on');finish('The best gift of all is Jesus, God’s gift to the whole world. Merry Christmas! (John 3:16)')}else say(['He is getting taller! Tap again.','He is learning and helping. Once more!'][st.n-1])}}
+];
+
+/* ---------- sound: everything is made here, no files ---------- */
+let AC=null,soundOn=true,musicT=0,noteI=0,musicG=null;
+const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){}return AC};
+function tone(f,{t=0,d=.5,type='sine',v=.12,to,out,a=.008}={}){if(!soundOn||!ac())return;const n=AC.currentTime+t,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.linearRampToValueAtTime(to,n+d);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+a);g.gain.exponentialRampToValueAtTime(.0004,n+d);o.connect(g);g.connect(out||AC.destination);o.start(n);o.stop(n+d+.05);return o}
+const chime=(a,t=0)=>a.forEach((f,i)=>{tone(f,{t:t+i*.11,d:1.1,v:.1});tone(f*2,{t:t+i*.11,d:.6,v:.03})});
+const pad=f=>[1,1.25,1.5].forEach(k=>tone(f*k,{d:1.8,v:.05,type:'triangle',a:.25}));
+const clop=(t=0,v=1)=>tone(620,{t,d:.07,to:260,type:'triangle',v:.16*v});
+const knock=()=>[0,.17,.34].forEach(t=>tone(190,{t,d:.11,to:85,type:'triangle',v:.45}));
+function voice(f0,f1,d,vib,cut,v,t=0){if(!soundOn||!ac())return;const n=AC.currentTime+t,o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),b=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f0,n);o.frequency.linearRampToValueAtTime(f1,n+d);l.frequency.value=vib;lg.gain.value=f0*.06;l.connect(lg);lg.connect(o.frequency);b.type='lowpass';b.frequency.value=cut;b.Q.value=4;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.06);g.gain.setValueAtTime(v,n+d*.7);g.gain.linearRampToValueAtTime(0,n+d);o.connect(b);b.connect(g);g.connect(AC.destination);[o,l].forEach(q=>{q.start(n);q.stop(n+d+.05)})}
+const baa=(k=1)=>voice(400*k,340*k,.75,11,1300,.09),moo=()=>voice(150,112,1.3,4,520,.22),heehaw=()=>{voice(520,640,.32,6,1700,.07);voice(300,210,.5,9,1100,.1,.36);voice(540,660,.3,6,1700,.07,.95);voice(300,200,.55,9,1100,.1,1.28)};
+/* Silent Night, on a quiet music box: [semitones above C4, length] */
+const T=[[7,3],[9,1],[7,2],[4,6],[7,3],[9,1],[7,2],[4,6],[14,4],[14,2],[11,6],[12,4],[12,2],[7,6],[9,4],[9,2],[12,3],[11,1],[9,2],[7,3],[9,1],[7,2],[4,6],[9,4],[9,2],[12,3],[11,1],[9,2],[7,3],[9,1],[7,2],[4,6],[14,4],[14,2],[17,3],[14,1],[11,2],[12,6],[16,6],[12,2],[7,2],[4,2],[7,3],[5,1],[2,2],[0,12],[null,8]];
+function music(){clearTimeout(musicT);if(!soundOn||!ac()||document.hidden)return;if(!musicG){musicG=AC.createGain();musicG.connect(AC.destination)}musicG.gain.value=speaking?.25:.8;const [s,l]=T[noteI++%T.length];if(s!==null){const f=523.25*2**(s/12);tone(f,{d:1.6,v:.045,out:musicG});tone(f*3,{d:.4,v:.007,out:musicG});if(l>=4)tone(f/4,{d:2,v:.03,out:musicG,type:'triangle'})}musicT=setTimeout(music,l*250)}
+
+/* ---------- the book ---------- */
+const $=s=>document.querySelector(s),book=$('#book'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const finger='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V4.5a1.8 1.8 0 0 1 3.6 0V10l5.6 1.2A2.4 2.4 0 0 1 20 13.8L19 19a3.6 3.6 0 0 1-3.5 3H12a4 4 0 0 1-3.2-1.6L4.6 14.8a1.7 1.7 0 0 1 2.6-2.1L9 14.3Z" fill="currentColor"/></svg>';
+const dotStar=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${starP(12,12.5,10.5,4.8,5)}"/></svg>`;
+book.innerHTML=S.map((s,i)=>{const v=s.ref?'https://www.biblegateway.com/passage/?search='+encodeURIComponent(s.ref)+'&version=NLT':'';let at=0;
+ return `<section class="pg" id="${i?'p-'+s.id:'cover'}" style="--bg:${s.bg};--ink:${s.ink}" aria-label="${s.name}">
+ <div class="art"><svg viewBox="180 0 640 600" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Picture: ${s.name}"></svg>${i?'':'<div class="cap"><h1>The first Christmas</h1><p>A story to read, tap and share</p></div>'}</div>
+ ${i?`<div class="txt"><div><h2>${s.name}</h2><p class="story">${s.text.split(' ').map(w=>{const h=`<span data-a="${at}">${esc(w)}</span>`;at+=w.length+1;return h}).join(' ')}</p></div>
+ <div class="side"><p class="say" aria-live="polite">${finger}<span>${s.hint}</span></p><div class="links"><a href="${v}" target="_blank" rel="noopener">${s.ref.replace('-','–')} in the NLT</a><button class="kb" aria-expanded="false">Did you know?</button></div><p class="know" hidden>${s.know}</p></div></div>`:''}</section>`}).join('');
+$('#dots').innerHTML=S.map((s,i)=>`<button aria-label="${i?`Page ${i}: `:''}${s.name}">${dotStar}</button>`).join('');
+const pages=[...book.children],dots=[...$('#dots').children],states=S.map(()=>({}));
+let cur=-1,speaking=false,reading=false;
+const R=i=>q=>pages[i].querySelector(q);
+const dirty=S.map(()=>0);
+/* put a page back to how it was before anyone tapped it */
+function fresh(i){const s=S[i],p=pages[i];clearTimeout(states[i].t);states[i]={};dirty[i]=0;p.querySelector('.art svg').innerHTML=s.art();p.classList.remove('finished');const e=p.querySelector('.say span');if(e)e.textContent=s.hint;s.init?.(states[i],R(i));cue(i)}
+/* the pointing hand sits on the next thing to tap */
+function cue(i){const p=pages[i];p.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));[...p.querySelectorAll('[data-tap]:not(.used)')].find(g=>g.querySelector('.ring:not(.sm)'))?.classList.add('next')}
+/* a delayed step that is dropped if the page was left or reset meanwhile */
+function later(f,ms){const i=cur,st=states[i];setTimeout(()=>{if(cur===i&&states[i]===st)f()},ms)}
+S.forEach((s,i)=>fresh(i));
+
+/* fit the stage: always show x 180–820, grow into the drawn margins for wider or taller screens */
+const fit=new ResizeObserver(es=>{for(const e of es){const {width:w,height:h}=e.contentRect;if(!w||!h)continue;const a=w/h,vw=Math.max(640,600*a),vh=vw/a;e.target.firstElementChild.setAttribute('viewBox',`${500-vw/2} ${600-vh} ${vw} ${vh}`)}});
+document.querySelectorAll('.art').forEach(a=>fit.observe(a));
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let target=null,tT=0;
+const settle=()=>{clearTimeout(tT);tT=setTimeout(()=>{if(target!==null&&Math.abs(book.scrollLeft-target*book.clientWidth)>2)book.scrollTo({left:target*book.clientWidth,behavior:'instant'});target=null;show(Math.round(book.scrollLeft/book.clientWidth))},400)};
+['touchstart','wheel'].forEach(e=>book.addEventListener(e,()=>{target=null},{passive:true}));
+function go(i,jump){i=Math.max(0,Math.min(S.length-1,i));target=i;settle();book.scrollTo({left:i*book.clientWidth,behavior:jump||calm.matches||Math.abs(i-cur)>1?'instant':'smooth'});show(i)}
+function show(i){if(i===cur)return;const was=cur;cur=i;hush();if(dirty[was])setTimeout(()=>{if(cur!==was&&dirty[was])fresh(was)},800);if(dirty[i])fresh(i);if(!i)dots.forEach(d=>d.classList.remove('done'));pages.forEach((p,k)=>{p.classList.toggle('live',k===i);p.inert=k!==i});dots.forEach((d,k)=>k===i?d.setAttribute('aria-current','page'):d.removeAttribute('aria-current'));
+ document.body.style.setProperty('--bg',S[i].bg);document.body.style.setProperty('--ink',S[i].ink);$('#back').disabled=!i;$('#next').textContent=i?i===S.length-1?'Read again':'Next':'Start the story';
+ try{history.replaceState(null,'','#'+S[i].id)}catch(e){}if(reading)speak()}
+book.addEventListener('scroll',()=>{const i=Math.round(book.scrollLeft/book.clientWidth);if(target!==null)return settle();show(i)},{passive:true});
+let bw=0;const keep=new ResizeObserver(()=>{if(book.clientWidth!==bw){bw=book.clientWidth;if(cur>=0)go(cur,true)}});keep.observe(book);
+const first=()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);go(i<0?0:i,true)};
+addEventListener('hashchange',first);
+
+function say(t){const e=pages[cur].querySelector('.say span');if(e)e.textContent=t}
+function finish(t){say(t);pages[cur].classList.add('finished');dots[cur].classList.add('done')}
+function hop(e){if(!e)return;e.classList.remove('hop');void e.getBoundingClientRect();e.classList.add('hop');setTimeout(()=>e.classList.remove('hop'),520)}
+function doTap(g){const s=S[cur];if(!pages[cur].contains(g))return;dirty[cur]=1;if(!s.tap){chime([784,988,1175,1568]);g.classList.add('used');hop(g.querySelector('.float'));dots[cur].classList.add('done');return}s.tap(g.dataset.tap,g,R(cur),states[cur]);cue(cur)}
+/* a near miss still counts, for small fingers */
+function near(x,y){let best=null,bd=45;pages[cur].querySelectorAll('[data-tap]').forEach(g=>{const r=g.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<bd){bd=d;best=g}});return best}
+book.addEventListener('click',e=>{const g=e.target.closest('[data-tap]');if(g)return doTap(g);if(e.target.closest('.art')){const n=near(e.clientX,e.clientY);if(n)doTap(n);return}const k=e.target.closest('.kb');if(k){const p=k.closest('.side').querySelector('.know');p.hidden=!p.hidden;k.setAttribute('aria-expanded',!p.hidden)}});
+addEventListener('keydown',e=>{const g=e.target.closest?.('[data-tap]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();doTap(g)}else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+$('#back').onclick=()=>go(cur-1);
+$('#next').onclick=()=>{if(cur===S.length-1)go(0);else go(cur+1)};
+dots.forEach((d,i)=>d.onclick=()=>go(i));
+const wake=()=>{if(soundOn&&!musicT)music();removeEventListener('click',wake)};addEventListener('click',wake);
+$('#sound').onclick=e=>{soundOn=!soundOn;e.target.setAttribute('aria-pressed',soundOn);e.target.textContent=soundOn?'Sound on':'Sound off';if(soundOn)music();else{clearTimeout(musicT);musicT=1}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(musicT);hush()}else if(musicT&&soundOn)music()});
+
+/* read aloud, lighting up each word where the voice reports it */
+const synth=window.speechSynthesis;let utter=null;
+function hush(){speaking=false;utter=null;if(synth&&(synth.speaking||synth.pending))synth.cancel();document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))}
+function voicePick(){const v=synth.getVoices().filter(v=>/^en/i.test(v.lang));return v.find(v=>/natural|samantha|google us/i.test(v.name))||v.find(v=>/en.US/i.test(v.lang))||v[0]}
+/* some app windows list voices but never play them: say so instead of sitting silent */
+function noVoice(){reading=false;const b=$('#read');b.setAttribute('aria-pressed',false);b.textContent='No voice here';setTimeout(()=>{if(!reading)b.textContent='Read to me'},3500)}
+function speak(){hush();const s=S[cur];if(!s.text)return;const u=utter=new SpeechSynthesisUtterance(s.name.replace(/[!.]?$/,'. ')+s.text),off=u.text.length-s.text.length,w=[...pages[cur].querySelectorAll('.story span')];u.voice=voicePick()||null;u.rate=.88;u.pitch=1.05;speaking=true;
+ u.onboundary=e=>{if(utter!==u||e.name==='sentence')return;const c=e.charIndex-off;w.forEach((x,i)=>x.classList.toggle('now',c>=+x.dataset.a&&(i===w.length-1||c<+w[i+1].dataset.a)))};
+ let began=false;u.onstart=()=>began=true;
+ u.onend=u.onerror=()=>{if(utter===u){if(!began)noVoice();speaking=false;w.forEach(x=>x.classList.remove('now'))}};synth.speak(u)}
+if(synth){const ck=()=>{if(synth.getVoices().length)$('#read').hidden=false};ck();synth.addEventListener?.('voiceschanged',ck);
+ $('#read').onclick=e=>{reading=!reading;e.target.setAttribute('aria-pressed',reading);e.target.textContent=reading?'Stop reading':'Read to me';if(reading){if(!cur)go(1);else speak()}else hush()}}
+first();
+setTimeout(()=>document.body.classList.add('rdy'),100);
+}
+</script>
+</body>
+</html>

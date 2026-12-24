@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The first Christmas</title>
-<meta name="claude:search" content="An animated children's picture book of the Nativity story, from the angel's visit to Mary through to the wise men, King Herod, the escape to Egypt and the return to Nazareth. Children tap, knock and drag things in each illustrated scene, move back and forward through fourteen pages, and can have it read aloud. Each page names its Bible passage and links to it in the NLT. Bright cut-paper style art. Also: Christmas story, interactive storybook, Sunday school.">
+<meta name="claude:search" content="An animated children's picture book of the Nativity story, from the angel's visit to Mary through to the wise men, King Herod, the escape to Egypt, the return to Nazareth and a closing manger scene. Children tap, knock and drag things in each illustrated scene, move back and forward through fifteen pages, and can have it read aloud. Each page names its Bible passage and links to it in the NLT. Bright cut-paper style art. Also: Christmas story, interactive storybook, Sunday school.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800&display=swap">
 <style>
@@ -88,6 +88,9 @@ svg text{font-family:Grandstander,"Trebuchet MS",sans-serif;font-weight:700}
 .show.on,.on>.show{opacity:1;transform:none}
 .fade{opacity:0;transition:opacity 1s}
 .fade.on,.on>.fade{opacity:1}
+.ghost{opacity:.2;transition:opacity .9s}
+.ghost.lit{opacity:.45}
+.on>.ghost{opacity:1}
 .off{opacity:0;transition:opacity .5s;pointer-events:none}
 .halo{fill:none;stroke:#fff;stroke-width:4}
 .edge{fill:none;stroke:#3b1f45;stroke-opacity:.4;stroke-width:9}
@@ -472,10 +475,36 @@ const S=[
   mary(330,560,1.2,{pose:'down'})+joseph(708,548,1.22,{pose:'wave',flip:1})+
   `<path d="M650 560V508M812 560V508" stroke="#7a4326" stroke-width="13" stroke-linecap="round"/><rect x="630" y="492" width="204" height="17" rx="5" fill="#b8754a"/><path d="M738 492V470H800V492ZM746 470V450H792V470" fill="#e0a467"/><path d="M652 492q-4 -14 8 -14t6 12M684 492q-4 -12 7 -12t5 10" fill="none" stroke="#f3cf96" stroke-width="5" stroke-linecap="round"/>`+
   [[212,588],[420,592],[596,590],[784,592],[60,586],[930,588]].map(([x,y],i)=>`<path d="M${x} ${y}v-26M${x} ${y-8}q12 -2 14 -12M${x} ${y-6}q-12 -2 -14 -12" fill="none" stroke="#3f7d3a" stroke-width="5" stroke-linecap="round"/><g class="show fl"><path d="${starP(x,y-34,17,9,6)}" fill="${['#e2405c','#fff','#7b3fa0','#f2873a'][i%4]}"/><circle cx="${x}" cy="${y-34}" r="6" fill="#ffd23f"/></g>`).join('')+
-  tap('jesus','Jesus',`<g class="h">${[.62,.78,.94,1.1].map((s,i)=>`<g class="show kid ${i?'':'on'}">${person(506,582,s,{robe:'#fffaf0',sash:'#5fa8dc',trim:'#cfe4f2',pose:i===3?'wave':'up',d:.5,hs:[1.32,1.22,1.13,1.05][i]})}</g>`).join('')}</g>`,[506,508,46])+party(),
+  tap('jesus','Jesus',`<g class="h">${[.62,.78,.94,1.1].map((s,i)=>`<g class="show kid ${i?'':'on'}">${person(506,582,s,{robe:'#fffaf0',sash:'#5fa8dc',trim:'#cfe4f2',pose:i===3?'wave':'up',d:.5,hs:[1.32,1.22,1.13,1.05][i]})}</g>`).join('')}</g>`,[506,508,46]),
  init(st){st.n=0},
  tap(n,g,r,st){hop(g.querySelector('.h'));if(st.n>=3)return chime([784,988,1175]);st.n++;g.querySelectorAll('.kid').forEach((k,i)=>k.classList.toggle('on',i===st.n));const f=pages[cur].querySelectorAll('.fl');for(let i=st.n*2-2;i<st.n*2;i++)f[i].classList.add('on');g.querySelector('.ring').setAttribute('transform',`translate(506 ${[508,488,472,456][st.n]})`);chime([[523,659],[587,740],[523,659,784,1047,1319,1568]][st.n-1]);
-  if(st.n===3){r('#party').classList.add('on');finish('The best gift of all is Jesus, God’s gift to the whole world. Merry Christmas! (John 3:16)')}else say(['He is getting taller! Tap again.','He is learning and helping. Once more!'][st.n-1])}}
+  if(st.n===3){finish('Jesus grew up strong, wise and kind. There is one more page, and everyone is in it!')}else say(['He is getting taller! Tap again.','He is learning and helping. Once more!'][st.n-1])}},
+
+{id:'merry',name:'Merry Christmas!',bg:'#1d2658',ink:'#fff3d0',ref:'John 3:16',
+ text:'And that is the story of the very first Christmas! Every year, people set out a manger scene, just like this one, to remember it. There is the star, the angels, the shepherds and the wise men. And right in the middle is baby Jesus, God’s gift to the whole world. He came because God loves us so much. And that means you!',
+ hint:'Tap each circle to bring everyone to the manger.',know:'The wise men really came later, when Jesus was living in a house. Manger scenes put everyone together so we can see the whole story at once.',
+ art:()=>sky('mc','#0d1440','#27347c','#6a4a94')+stars(60,77,300)+glow('ms','#ffe9a0',.95)+
+  `<path d="M-1000 420Q-300 340 300 392T1200 372T2000 400V700H-1000Z" fill="#2f3576"/>`+[[-340,440,110,90,1],[-200,446,90,130],[-80,440,110,80],[60,444,70,104,1],[880,444,80,100],[980,440,110,84,1],[1120,446,90,126],[1240,440,120,90]].map(([x,y,w,h,d],i)=>house(x,y,w,h,['#454a92','#3b4087'][i%2],{dome:d,win:'#ffd866'})).join('')+
+  `<path d="M-1000 470Q-200 430 300 458T1200 446T2000 470V800H-1000Z" fill="#262d69"/>`+palm(112,500,1.05,'#2c6f73')+palm(890,498,1.1,'#2c6f73')+
+  `<g id="light" class="fade">${orb('ms',500,196,290)}<path d="M500 196L330 540H670Z" fill="#ffe9a0" opacity=".2"/></g>`+
+  tap('angels','The angels',`<g class="ghost"><g class="h">${angel(282,266,.76,{pose:'up'})}${angel(718,266,.76,{pose:'up',d:1.4,flip:1})}</g></g>`,[282,182,42])+
+  `<path d="M352 300H648V540H352Z" fill="#5e3026"/>${[394,436,478,520,562,604].map(x=>`<path d="M${x} 262V540" stroke="#4c251e" stroke-width="5"/>`).join('')}<path d="M352 312L500 214L648 312Z" fill="#5e3026"/>`+
+  `<g id="warm" class="fade">${orb('ms',500,470,185)}</g>`+
+  tap('animals','The cow and the donkey',`<g class="ghost"><g class="h">${cow(386,520,.86)}${donkey(616,520,.86,'',-1)}</g></g>`,[498,398,38])+
+  `<path d="M352 560V300M648 560V300" stroke="#8a4a2c" stroke-width="17"/><path d="M500 186L304 316L320 338L500 220L680 338L696 316Z" fill="#a5683c"/><path d="M500 186L696 316L680 338L500 220Z" fill="#000" opacity=".16"/><path d="M462 211l14 21M420 239l14 21M378 267l14 21M338 293l14 21M538 211l-14 21M580 239l-14 21M622 267l-14 21M662 293l-14 21" stroke="#7c4526" stroke-width="4"/>`+
+  tap('star','The star',`<g class="ghost lit"><g class="h"><g class="float">${bigStar(500,192,.8)}</g></g></g>`,[500,192,42])+
+  `<path d="M-1000 540Q-100 512 500 528T2000 540V800H-1000Z" fill="#1d2658"/><path d="M286 562Q350 530 500 530T714 562Q700 604 500 604T286 562Z" fill="#e0a637"/>${[330,392,440,560,610,664].map((x,i)=>`<path d="M${x} ${572+i%3*8}l20 -11M${x+14} ${576+i%3*8}l24 4" stroke="#ffd862" stroke-width="4" stroke-linecap="round"/>`).join('')}`+
+  mary(412,574,1.05,{kneel:1,pose:'pray'})+joseph(596,568,1.02,{pose:'pray',flip:1})+
+  tap('shepherds','The shepherds',`<g class="ghost"><g class="h">${person(214,566,.92,{...SH[2],pose:'hold',staff:1,flip:1,d:1})}${person(330,570,.86,{...SH[1],pose:'pray',d:2})}${person(272,576,.92,{...SH[0],pose:'wave'})}${sheep(226,594,.8)}${sheep(338,596,.7)}</g></g>`,[272,474,42])+
+  tap('wise','The wise men',`<g class="ghost"><g class="h">${person(790,566,.92,{...WM[2],pose:'wave',d:1})}${person(674,572,.92,{...WM[0],pose:'give',flip:1,d:2})}${person(732,578,.92,{...WM[1],pose:'give',flip:1})}<g><rect x="676" y="528" width="26" height="20" rx="4" fill="#ffcf4a"/><path d="M676 537H702" stroke="#b8862a" stroke-width="3"/></g>${jar(634,524,.42,'#8fe0da')}</g></g>`,[732,476,42])+
+  tap('baby','Baby Jesus',`<g class="h">${manger(508,588,1)}</g>`,[484,504,34])+`<g id="hearts" class="show">${[[446,452,.8],[498,430,1.1],[548,456,.7]].map(([x,y,s],i)=>`<g class="float" style="animation-delay:-${i}s">${at(x,y,s,'<path d="M0 10C-24 -8 -14 -26 0 -14C14 -26 24 -8 0 10Z" fill="#e8475a"/>')}</g>`).join('')}</g>`+party(),
+ init(st){st.met=new Set},
+ tap(n,g,r,st){hop(g.querySelector('.h'));g.classList.add('on','used');
+  if(n==='star'){r('#light').classList.add('on');r('#warm').classList.add('on')}if(n==='baby')r('#hearts').classList.add('on');
+  if(n==='animals')moo();else if(n==='shepherds')baa();chime({star:[784,988,1175,1568],angels:[523,659,784,1047],animals:[392,494],shepherds:[392,523,659],wise:[440,554,659],baby:[523,659,784,1047]}[n]);
+  if(st.met.size===6)return;st.met.add(n);
+  if(st.met.size===6){r('#party').classList.add('on');chime([784,880,784,659,1047,1319,1568],.6);finish('Everyone is here! Merry Christmas to you and your family.')}
+  else say({star:'The star shines over the stable.',angels:'“Glory to God!” sing the angels.',animals:'The cow and the donkey make room.',shepherds:'The shepherds came running, sheep and all!',wise:'The wise men brought their best gifts.',baby:'Hello, baby Jesus. We love you!'}[n])}}
 ];
 
 /* ---------- sound: everything is made here, no files ---------- */
@@ -560,7 +589,8 @@ const WT={'gabriel':[2.3,2.6,2.9,3.1,3.2,3.5,3.8,4.2,5.2,5.4,5.8,6,6.3,6.6,6.9,7
  'gifts':[1.8,2.1,2.3,2.6,2.8,3.1,3.3,3.6,3.8,4.1,4.4,4.7,5,5.2,5.7,6.6,6.8,7.1,7.3,7.5,7.7,8.2,9,9.3,9.6,10,10.3,10.8,11.2,11.4,11.7,12,12.5,12.9,13.3,14,14.3],
  'warning':[2.6,2.9,3.1,3.4,3.6,3.9,4.3,4.5,4.8,5.1,5.3,5.4,6.3,6.5,6.7,6.9,7.1,7.3,7.5,7.7,8.5,8.7,8.9,9.2,9.5,9.7,9.9,10.2,11,11.2,11.6,11.7,12,12.5,12.8,13.1,13.2,13.7,13.9,14.1,14.4,14.7,14.8,15.1,15.3],
  'egypt':[2.2,2.4,2.8,3.1,3.3,3.7,3.9,4.3,5.3,5.5,5.8,6.1,6.4,7.3,7.7,8.1,8.4,8.7,8.9,10,10.2,10.5,10.8,11,11.2,12,12.4,12.6,12.8,13.1,14,14.2,14.5,14.7,15,15.4,15.6,15.8,16,16.3,17.1,17.3,17.7,18,18.5,18.7,19,19.3,19.5],
- 'nazareth':[1.7,2.1,2.4,2.8,3,3.5,3.7,4,4.3,4.7,4.9,5.1,5.4,5.7,5.9,6.2,6.5,6.7,6.9,7.8,8,8.5,8.8,9,9.4,9.7,9.9,10.2,10.5,11.4,11.7,12.1,12.4,12.6,13.2,13.4,13.8,14.1,14.4,14.7,15,15.9,16.2,16.5,16.8,17.1,17.4,17.8,18.1]};
+ 'nazareth':[1.7,2.1,2.4,2.8,3,3.5,3.7,4,4.3,4.7,4.9,5.1,5.4,5.7,5.9,6.2,6.5,6.7,6.9,7.8,8,8.5,8.8,9,9.4,9.7,9.9,10.2,10.5,11.4,11.7,12.1,12.4,12.6,13.2,13.4,13.8,14.1,14.4,14.7,15,15.9,16.2,16.5,16.8,17.1,17.4,17.8,18.1],
+ 'merry':[1.8,2,2.2,2.4,2.6,2.9,3.1,3.3,3.6,3.9,4.9,5.2,5.6,6,6.2,6.5,6.6,7,7.4,7.7,8,8.3,8.6,8.8,9.3,10,10.4,10.5,10.7,11.1,11.3,11.8,12,12.5,12.7,13,13.2,14,14.2,14.6,14.7,15,15.3,15.5,15.8,16.2,16.5,16.8,17,17.2,17.5,18.4,18.6,18.9,19.3,19.5,19.9,20,20.2,21.1,21.3,21.5,21.8]};
 const synth=window.speechSynthesis,player=new Audio();player.preload='none';let utter=null,tick=0;
 function hush(){speaking=false;utter=null;clearInterval(tick);player.pause();if(synth&&(synth.speaking||synth.pending))synth.cancel();document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))}
 function voicePick(){const v=synth.getVoices().filter(v=>/^en/i.test(v.lang));return v.find(v=>/natural|samantha|google us/i.test(v.name))||v.find(v=>/en.US/i.test(v.lang))||v[0]}

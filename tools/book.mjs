@@ -4,12 +4,12 @@ import {env} from '@huggingface/transformers';
 import fs from 'fs';
 env.cacheDir = './model/';
 const html = fs.readFileSync(process.argv[2], 'utf8');
-const pages = [...html.matchAll(/\{id:'(\w[\w-]*)',name:'([^']+)',bg:[^\n]*\n text:'([^']+)'/g)].map(m => ({id: m[1], name: m[2], text: m[3]}));
+const pages = [...html.matchAll(/\{id:'(\w[\w-]*)',name:'([^']+)',bg:[^\n]*\n text:'([^']+)'/g)].map(m => ({id: m[1], name: m[2], text: m[3]})).filter(p => process.argv.length < 4 || process.argv.slice(3).includes(p.id));
 console.log(pages.length, 'pages');
 for (const w of ['Gabriel', 'Nazareth', 'Bethlehem', 'Herod', 'Jerusalem', 'frankincense', 'myrrh', 'Joseph', 'worshiped', 'Savior', 'Egypt']) console.log(w, (await phonemize(w, 'en-us')).join(' '));
 const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {dtype: 'fp32', device: 'cpu'});
 fs.mkdirSync('wav', {recursive: true});
-const times = {}, SR = 24000; let total = 0;
+const times = fs.existsSync('times.json') ? JSON.parse(fs.readFileSync('times.json', 'utf8')) : {}, SR = 24000; let total = 0;
 for (const pg of pages) {
   // whole sentences; a quote followed by "the angel said" stays with it
   const parts = [];

@@ -215,8 +215,8 @@ const mary=(x,y,s,o={})=>person(x,y,s,{robe:'#2f77c9',cloth:'#8fc7ee',...o});
 const JO={robe:'#a5552f',cloth:'#efd9ae',band:'#7a3420',beard:true,sash:'#e6b86a'};
 const joseph=(x,y,s,o={})=>person(x,y,s,{...JO,...o});
 const angel=(x,y,s,o={})=>person(x,y,s,{robe:'#fff3cf',hair:'#8a4b2a',wings:true,sash:'#f2c14e',skin:'#c98f63',...o});
-const SH=[{robe:'#4f8a6b',cloth:'#e9d3a4',band:'#8b4a2c',beard:true,sash:'#8b4a2c'},{robe:'#c4694a',cloth:'#f3e4c0',band:'#386a78'},{robe:'#7d6bb0',cloth:'#e6b86a',band:'#5a2f4a',beard:'#8f7d72',sash:'#e6b86a'}];
-const WM=[{robe:'#7b3fa0',trim:'#ffcf4a',crown:'#ffcf4a',beard:'#efe6da',skin:'#a5683f'},{robe:'#d4483b',trim:'#ffcf4a',crown:'#ffcf4a',beard:true,skin:'#7a4a30'},{robe:'#1f8f86',trim:'#ffcf4a',crown:'#ffcf4a',skin:'#c08a5c'}];
+const SH=[{robe:'#4f8a6b',cloth:'#e9d3a4',band:'#8b4a2c',beard:true,sash:'#8b4a2c'},{robe:'#c4694a',cloth:'#f3e4c0',band:'#386a78',beard:'#6b3d22'},{robe:'#7d6bb0',cloth:'#e6b86a',band:'#5a2f4a',beard:'#8f7d72',sash:'#e6b86a'}];
+const WM=[{robe:'#7b3fa0',trim:'#ffcf4a',crown:'#ffcf4a',beard:'#efe6da',skin:'#a5683f'},{robe:'#d4483b',trim:'#ffcf4a',crown:'#ffcf4a',beard:true,skin:'#7a4a30'},{robe:'#1f8f86',trim:'#ffcf4a',crown:'#ffcf4a',skin:'#c08a5c',beard:'#5a3a26'}];
 
 const legs=(xs,y,h,w,c,hoof='#3f3038')=>xs.map((x,i)=>`<g class="leg ${i%2?'b':''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2.4}" fill="${c[i%2]}"/><path d="M${x-1} ${y+h-9}H${x+w+1}L${x+w+3} ${y+h}H${x-1}Z" fill="${hoof}"/></g>`).join('');
 const donkey=(x,y,s,ride='',f=1)=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})">

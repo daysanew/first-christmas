@@ -6,6 +6,8 @@ Read it: https://daysanew.github.io/first-christmas/
 
 The story is a simple retelling. Each page names its Bible passage and links to it in the New Living Translation on Bible Gateway.
 
+The button with four colored tiles on the first and last pages goes back to the page with all the games, https://daysanew.github.io/.
+
 Everything is in `index.html`: open it in a browser, no build needed.
 
 ## The reading voice

@@ -39,6 +39,8 @@ p{margin:0}
 h1{font-weight:800;font-size:clamp(42px,8.4vw,92px);line-height:.98;margin:0 0 10px;text-wrap:balance}
 #cover .cap p{font-size:clamp(17px,2vw,22px)}
 
+#all{position:fixed;top:10px;left:12px;z-index:2;width:48px;height:48px;padding:9px;border-radius:50%;background:#fff6e0}
+#all svg{display:block;width:100%;height:100%}
 #top{position:fixed;top:10px;right:12px;display:flex;gap:8px;z-index:2}
 #top button{min-height:44px;padding:4px 16px 0;border-radius:22px;background:#fff6e0;color:#2b1a35;font-size:16px}
 #top button[aria-pressed=true]{background:#2b1a35;color:#fff6e0}
@@ -134,6 +136,7 @@ svg text{font-family:Grandstander,"Trebuchet MS",sans-serif;font-weight:700}
 </style>
 </head>
 <body>
+<a id="all" href="../" aria-label="All games" hidden><svg viewBox="0 0 48 48"><g stroke="#2b1a35" stroke-width="3" stroke-linejoin="round"><rect x="6" y="6" width="16" height="16" rx="4.5" fill="#ff5d7a"/><rect x="26" y="6" width="16" height="16" rx="4.5" fill="#ffd23e"/><rect x="6" y="26" width="16" height="16" rx="4.5" fill="#3fcf6e"/><rect x="26" y="26" width="16" height="16" rx="4.5" fill="#4fb8ff"/></g></svg></a>
 <div id="top">
   <button id="read" aria-pressed="false">Read to me</button>
   <button id="sound" aria-pressed="true">Sound on</button>
@@ -533,6 +536,8 @@ book.innerHTML=S.map((s,i)=>{const v=s.ref?'https://www.biblegateway.com/passage
 $('#dots').innerHTML=S.map((s,i)=>`<button aria-label="${i?`Page ${i}: `:''}${s.name}">${dotStar}</button>`).join('');
 const pages=[...book.children],dots=[...$('#dots').children],states=S.map(()=>({}));
 let cur=-1,speaking=false,reading=false;
+/* the way back to all the games, only on the website where that page exists, and only on the first and last pages */
+const shelf=/(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const R=i=>q=>pages[i].querySelector(q);
 const dirty=S.map(()=>0);
 /* put a page back to how it was before anyone tapped it */
@@ -553,7 +558,7 @@ const settle=()=>{clearTimeout(tT);tT=setTimeout(()=>{if(target!==null&&Math.abs
 ['touchstart','wheel'].forEach(e=>book.addEventListener(e,()=>{target=null},{passive:true}));
 function go(i,jump){i=Math.max(0,Math.min(S.length-1,i));target=i;settle();book.scrollTo({left:i*book.clientWidth,behavior:jump||calm.matches||Math.abs(i-cur)>1?'instant':'smooth'});show(i)}
 function show(i){if(i===cur)return;const was=cur;cur=i;hush();if(dirty[was])setTimeout(()=>{if(cur!==was&&dirty[was])fresh(was)},800);if(dirty[i])fresh(i);if(!i)dots.forEach(d=>d.classList.remove('done'));pages.forEach((p,k)=>{p.classList.toggle('live',k===i);p.inert=k!==i});dots.forEach((d,k)=>k===i?d.setAttribute('aria-current','page'):d.removeAttribute('aria-current'));
- document.body.style.setProperty('--bg',S[i].bg);document.body.style.setProperty('--ink',S[i].ink);$('#back').disabled=!i;$('#next').textContent=i?i===S.length-1?'Read again':'Next':'Start the story';
+ document.body.style.setProperty('--bg',S[i].bg);document.body.style.setProperty('--ink',S[i].ink);$('#back').disabled=!i;$('#all').hidden=!shelf||i>0&&i<S.length-1;$('#next').textContent=i?i===S.length-1?'Read again':'Next':'Start the story';
  try{history.replaceState(null,'','#'+S[i].id)}catch(e){}if(reading)speak()}
 book.addEventListener('scroll',()=>{const i=Math.round(book.scrollLeft/book.clientWidth);if(target!==null)return settle();show(i)},{passive:true});
 let bw=0;const keep=new ResizeObserver(()=>{if(book.clientWidth!==bw){bw=book.clientWidth;if(cur>=0)go(cur,true)}});keep.observe(book);
